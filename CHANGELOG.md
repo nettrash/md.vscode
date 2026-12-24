@@ -72,11 +72,14 @@ it.
   cancelled. (#21)
 
 - **Warnings for formulas and diagrams that cannot be drawn.** A mistake
-  in a formula, chemistry included, a Graphviz diagram or a plot is
-  underlined and listed in the Problems pane with the engine's own reason,
-  shortly after you stop typing, and goes when it is fixed. An engine that
-  is switched off is not checked, and `md.lint.rendering` turns the
-  warnings off. Mermaid and PlantUML are not checked yet. (#18)
+  in a formula, chemistry included, a Mermaid, PlantUML or Graphviz diagram
+  or a plot is underlined and listed in the Problems pane with the engine's
+  own reason, shortly after you stop typing, and goes when it is fixed. A
+  PlantUML class, state or other diagram that the built-in preview cannot
+  draw is pointed out too, as information, with a quick fix, **Open Full
+  Diagram Preview**, that shows it beside the text. An engine that is
+  switched off is not checked, and `md.lint.rendering` turns all of this
+  off. (#18)
 
 None of the editing commands touches fenced code or front matter.
 

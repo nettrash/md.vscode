@@ -76,7 +76,7 @@ export function activate(context: vscode.ExtensionContext): MdApi {
   // down, hence `disposeDialectLint` in `deactivate` below.
   registerDialectLint(context);
 
-  // Warnings for the formulas, Graphviz diagrams and plots md cannot draw.
+  // Warnings for the formulas, diagrams and plots md cannot draw.
   registerRenderingDiagnostics(context);
 
   // The word and character count in the status bar — the apps' footer.

@@ -1,7 +1,7 @@
 //
 //  rendering.ts
-//  md.vscode — the formulas, Graphviz diagrams and plots md cannot draw, and
-//  where in the document each one is.
+//  md.vscode — the formulas, diagrams and plots md cannot draw, and where in
+//  the document each one is.
 //
 //  The preview shows a broken diagram as its source and a broken formula in
 //  red, and says nothing about why. The engines do say; this asks them.
@@ -11,20 +11,22 @@
 //  parser's, a formula is whatever `inline()` turns into a math span, and only
 //  then is it looked for in its own block's lines to be underlined.
 //
-//  VS Code only; the apps have no equivalent. Mermaid and PlantUML run in the
-//  preview's page and not here, so nothing is said about them.
+//  VS Code only; the apps have no equivalent. Mermaid and PlantUML answer from
+//  a thread of their own, so theirs is a second, asynchronous pass.
 //
 
+import type { CheckedKind, DiagramFault } from '../engines/diagramChecker';
 import { graphvizFault } from '../engines/graphviz';
 import { mathFault } from '../engines/katex';
-import { graphvizEngines, rawDiagramKind } from '../render/html';
+import { graphvizEngines, modernizePlantUml, rawDiagramKind } from '../render/html';
 import { inline } from '../render/inline';
 import { placedLeaves, type SourceLine } from '../render/parser';
 import { parsePlot, PlotError } from '../render/plot';
 import type { Block } from '../render/types';
 
 export interface RenderingFinding {
-  readonly code: 'math' | 'graphviz' | 'plot';
+  /** `preview` is not a mistake: only the built-in preview cannot draw it. */
+  readonly code: 'math' | 'graphviz' | 'plot' | CheckedKind | 'preview';
   readonly message: string;
   readonly line: number;
   readonly column: number;
@@ -69,18 +71,64 @@ export function needsGraphviz(source: string): boolean {
   );
 }
 
-/** Every failure in `source`. Graphviz is asked only once it is warm. */
+/** A finding on one line of the document, over its text without its indentation. */
+function onLine(code: RenderingFinding['code'], message: string, at: SourceLine): RenderingFinding {
+  const column = at.column + at.text.length - at.text.trimStart().length;
+  return { code, message, line: at.line, column, endLine: at.line, endColumn: Math.max(column + 1, at.column + at.text.trimEnd().length) };
+}
+
+/** A fence's own line `n`, from 0, or its opening line when there is no saying. */
+function fenceLine(lines: readonly SourceLine[], n: number | null): SourceLine {
+  return (n === null ? undefined : lines[n + 1]) ?? lines[0];
+}
+
+const PAGE_ENGINES: Readonly<Record<string, CheckedKind>> = {
+  mermaid: 'mermaid',
+  plantuml: 'plantuml',
+  puml: 'plantuml',
+  'plant-uml': 'plantuml',
+};
+
+export interface PageDiagram {
+  readonly kind: CheckedKind;
+  readonly code: string;
+  readonly lines: readonly SourceLine[];
+}
+
+/** The Mermaid and PlantUML fences with something in them, quoted ones included. */
+export function pageDiagrams(source: string): PageDiagram[] {
+  if (rawDiagramKind(source) !== null) return [];
+  return placedLeaves(source).flatMap(({ block, lines }) => {
+    if (block.kind !== 'codeBlock' || block.code.trim() === '') return [];
+    const kind = Object.hasOwn(PAGE_ENGINES, (block.language ?? '').toLowerCase()) ? PAGE_ENGINES[(block.language ?? '').toLowerCase()] : undefined;
+    return kind === undefined ? [] : [{ kind, code: block.code, lines }];
+  });
+}
+
+/** What `check` has against one Mermaid or PlantUML diagram, placed in the document. */
+export async function pageDiagramFinding(
+  { kind, code, lines }: PageDiagram,
+  check: (kind: CheckedKind, source: string) => Promise<DiagramFault | null>,
+): Promise<RenderingFinding | null> {
+  // The page is given PlantUML with an old spelling brought up to date, one
+  // line becoming three, so the engine's line has to be counted back.
+  const given = kind === 'plantuml' ? modernizePlantUml(code) : code;
+  const fault = await check(kind, given);
+  if (fault === null) return null;
+  let line = fault.line;
+  if (line !== null && given !== code) {
+    const origin = code.split('\n').flatMap((text, n) => modernizePlantUml(text).split('\n').map(() => n));
+    line = origin[line] ?? null;
+  }
+  const name = kind === 'mermaid' ? 'Mermaid' : 'PlantUML';
+  return onLine(fault.previewOnly ? 'preview' : kind, `${name}: ${fault.message}`, fenceLine(lines, line));
+}
+
+/** Every failure in `source` of the engines at hand. Graphviz is asked only once it is warm. */
 export function renderingFindings(source: string, engines: RenderingEngines): RenderingFinding[] {
   // A document that is one bare diagram is not read as Markdown.
   if (rawDiagramKind(source) !== null) return [];
   const findings: RenderingFinding[] = [];
-
-  /** A finding on one line of the document, from `from` to `to` in its text without its indentation. */
-  const onLine = (code: RenderingFinding['code'], message: string, at: SourceLine): void => {
-    const indent = at.text.length - at.text.trimStart().length;
-    const column = at.column + indent;
-    findings.push({ code, message, line: at.line, column, endLine: at.line, endColumn: Math.max(column + 1, at.column + at.text.trimEnd().length) });
-  };
 
   for (const { block, lines } of placedLeaves(source)) {
     if (block.kind === 'codeBlock') {
@@ -88,25 +136,23 @@ export function renderingFindings(source: string, engines: RenderingEngines): Re
       if (block.code.trim() === '') continue;
       const lang = (block.language ?? '').toLowerCase();
       const engine = graphvizEngines[lang];
-      /** The fence's own line `n`, from 0, or the opening line when there is no saying. */
-      const codeLine = (n: number | null): SourceLine => (n === null ? undefined : lines[n + 1]) ?? lines[0];
 
       if (engine !== undefined) {
         const fault = engines.graphviz ? graphvizFault(block.code, engine) : null;
-        if (fault !== null) onLine('graphviz', `Graphviz: ${fault.message}`, codeLine(fault.line));
+        if (fault !== null) findings.push(onLine('graphviz', `Graphviz: ${fault.message}`, fenceLine(lines, fault.line)));
       } else if (lang === 'plot') {
         if (!engines.plot) continue;
         try {
           parsePlot(block.code);
         } catch (error) {
           const line = error instanceof PlotError ? error.line : null;
-          onLine('plot', `Plot: ${error instanceof Error ? error.message : String(error)}`, codeLine(line));
+          findings.push(onLine('plot', `Plot: ${error instanceof Error ? error.message : String(error)}`, fenceLine(lines, line)));
         }
       } else if (lang === 'math' || lang === 'latex' || lang === 'tex') {
         const fault = engines.math ? mathFault(block.code, true) : null;
         if (fault === null) continue;
         const line = fault.start === null ? null : block.code.slice(0, fault.start).split('\n').length - 1;
-        onLine('math', `KaTeX: ${fault.message}`, codeLine(line));
+        findings.push(onLine('math', `KaTeX: ${fault.message}`, fenceLine(lines, line)));
       }
       continue;
     }

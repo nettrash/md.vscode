@@ -24,9 +24,11 @@ const watch = process.argv.includes('--watch');
 
 /** @type {import('esbuild').BuildOptions} */
 const extensionConfig = {
-  entryPoints: ['src/extension.ts'],
+  // The second is the thread that checks Mermaid and PlantUML; see
+  // src/engines/diagramCheck.ts.
+  entryPoints: { extension: 'src/extension.ts', 'diagram-worker': 'src/engines/diagramWorker.ts' },
   bundle: true,
-  outfile: 'dist/extension.js',
+  outdir: 'dist',
   platform: 'node',
   format: 'cjs',
   target: 'node20',
