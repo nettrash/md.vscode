@@ -192,6 +192,14 @@ makes it bold italic, and a second call takes off what the first put on.
 The commands have no keys of their own; give them some in Keyboard
 Shortcuts.
 
+**Insert Table…** asks for a size and gives you an empty table to Tab
+through. **Format Table** lines up the columns of the table you are in,
+without touching what the cells say. **Insert Footnote** puts the reference
+at the caret and the note at the end of the document; **Insert Private
+Note** and **Insert Diagram…** go on lines of their own, below the
+paragraph you are in. **Paste URL as Link** turns the selected text into a
+link to the address you copied.
+
 Turn on `md.editing.continueLists` and Enter continues the list you are
 writing with the next bullet, number or empty box. Enter on an empty item
 ends the list, or steps a nested one out a level. Fenced code and front
@@ -312,6 +320,9 @@ the context menus below.
 | **md: Go to Heading…** / **Go to Note…** | Jump to a heading, or to one of the document's private notes, from a list that follows as you move through it | a Markdown editor is active |
 | **md: Toggle Bold** / **Italic** / **Strikethrough** / **Inline Code** | Put the format on the selected text, or take it off | a Markdown editor is active |
 | **md: Toggle Task Checkbox** | Tick or clear the tasks on the selected lines | a Markdown editor is active |
+| **md: Insert Table…** / **Format Table** | A new table of the size you give, or the columns of the one you are in lined up | a Markdown editor is active |
+| **md: Insert Footnote** / **Private Note** / **Diagram…** | A footnote with the next free number, a note only you see, or a Mermaid, PlantUML, Graphviz or plot block | a Markdown editor is active |
+| **md: Paste URL as Link** | Makes the selected text a link to the copied address | a Markdown editor is active |
 | **md: Zoom In** / **Zoom Out** / **Reset Zoom** | Zoom the diagram in the diagram panel; Reset fits it to the panel again (Ctrl / ⌘ +, −, 0) | the diagram panel is the active editor |
 
 Mathematics is not on the SVG list, because KaTeX sets a formula as HTML

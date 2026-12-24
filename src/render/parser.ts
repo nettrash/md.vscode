@@ -1043,6 +1043,30 @@ export function codeLines(source: string, quoteDepth = 0): Set<number> {
 }
 
 /**
+ * The table that line `line` belongs to, as its first and last source lines and
+ * the number of quotes around it, or `null` when `parse` draws no table there.
+ *
+ * VS Code only; the apps have no equivalent.
+ */
+export function tableAround(source: string, line: number, quoteDepth = 0): { first: number; last: number; quoteDepth: number } | null {
+  const placed = scan(source, quoteDepth).filter((candidate) => candidate.line <= line).at(-1);
+  if (placed === undefined) return null;
+  const first = placed.line;
+  if (placed.block.kind === 'table') {
+    const last = first + 1 + placed.block.rows.length;
+    return line <= last ? { first, last, quoteDepth } : null;
+  }
+  if (placed.block.kind !== 'quote' || quoteDepth >= QUOTE_DEPTH_LIMIT) return null;
+  const lines = normalizedLines(source);
+  let end = first;
+  while (end < lines.length && isQuote(lines[end])) end++;
+  if (line >= end) return null;
+  const quoted = lines.slice(first, end).map(stripQuoteMarker).join('\n');
+  const inner = tableAround(quoted, line - first, quoteDepth + 1);
+  return inner === null ? null : { ...inner, first: first + inner.first, last: first + inner.last };
+}
+
+/**
  * Which code points survive into an anchor slug.
  *
  * The Swift asks four Unicode properties: `isAlphabetic`, `numericType !=

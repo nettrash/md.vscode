@@ -9,7 +9,7 @@
 //
 
 import { codeLines } from '../render/parser';
-import { toggleFormat, type InlineFormat } from './formatting';
+import { toggleFormat, type FormatEdit, type InlineFormat } from './formatting';
 
 export interface Place {
   readonly line: number;
@@ -67,22 +67,55 @@ function touchedLines(span: Span): number[] {
   return Array.from({ length: last - span.start.line + 1 }, (_, k) => span.start.line + k);
 }
 
-export type FormatPlan =
+export type SelectionPlan =
   | { readonly kind: 'edit'; readonly edits: readonly Replacement[]; readonly selections: readonly Span[] }
-  /** Every selection touches fenced code or front matter. */
-  | { readonly kind: 'code' }
+  /** No selection can be edited: each touches fenced code or front matter, or was declined. */
+  | { readonly kind: 'none' }
   /** Two selections would rewrite the same marker. */
   | { readonly kind: 'overlap' };
 
 /** Toggle a format over every selection. One that touches code or front matter is left as it is. */
-export function planFormat(source: string, selections: readonly Span[], format: InlineFormat): FormatPlan {
+export function planFormat(source: string, selections: readonly Span[], format: InlineFormat): SelectionPlan {
+  return planEach(source, selections, (text, start, end) => toggleFormat(text, start, end, format));
+}
+
+/** A URL from the clipboard as a Markdown link can hold it, or `null` when it is not one. */
+export function linkTarget(clipboard: string): string | null {
+  const url = clipboard.trim();
+  if (!/^(?:https?:\/\/|mailto:)\S+$/i.test(url)) return null;
+  // md ends a link's address at the first `)`, so parentheses are encoded.
+  return url.replace(/[()<>"`]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+}
+
+/**
+ * Make every selection a link to `url`. A caret gets an empty label to type in.
+ * A selection holding `]` or a blank line cannot be a label, and is left as it is.
+ */
+export function planLinks(source: string, selections: readonly Span[], url: string): SelectionPlan {
+  return planEach(source, selections, (text, start, end) => {
+    const selected = text.slice(start, end);
+    const label = selected.trim();
+    if (label.includes(']') || /\n[ \t]*\n/.test(label)) return null;
+    const a = label === '' ? start : start + selected.indexOf(label);
+    const link = `[${label}](${url})`;
+    const caret = label === '' ? a + 1 : a + link.length;
+    return { start: a, end: a + label.length, text: link, selectionStart: caret, selectionEnd: caret };
+  });
+}
+
+/** One edit per selection, on LF offsets, and the selections as they are after all of them. */
+function planEach(
+  source: string,
+  selections: readonly Span[],
+  transform: (text: string, start: number, end: number) => FormatEdit | null,
+): SelectionPlan {
   const doc = new LfText(source);
   const code = codeLines(source);
   const planned = selections
     .map((span, index) => {
       const start = doc.offsetAt(span.start);
       const end = doc.offsetAt(span.end);
-      const edit = touchedLines(span).some((line) => code.has(line)) ? null : toggleFormat(doc.text, start, end, format);
+      const edit = touchedLines(span).some((line) => code.has(line)) ? null : transform(doc.text, start, end);
       return { index, start, end, edit };
     })
     .sort((a, b) => a.start - b.start || a.end - b.end);
@@ -104,7 +137,7 @@ export function planFormat(source: string, selections: readonly Span[], format: 
     result += doc.text.slice(copied, edit.start) + edit.text;
     copied = edit.end;
   }
-  if (edits.length === 0) return { kind: 'code' };
+  if (edits.length === 0) return { kind: 'none' };
 
   const resulting = new LfText(result + doc.text.slice(copied));
   return {

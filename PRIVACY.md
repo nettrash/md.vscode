@@ -63,6 +63,11 @@ nothing is sent anywhere — there is no service behind it, and no network
 call is made for it at all. Switching the setting off stops the reading;
 leaving it on sends nothing either way.
 
+The clipboard is read in one place: **Paste URL as Link**, when you run it,
+reads the copied text to see whether it is a web address. If it is, it
+becomes the link's address in your document; if not, it is dropped. The
+address is not opened or checked, and nothing is kept.
+
 The extension's own settings are ordinary VS Code settings, written by
 the editor into your user or workspace `settings.json` and readable by
 you at any time. They are, in full: which palette the preview draws in

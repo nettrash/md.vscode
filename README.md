@@ -77,7 +77,11 @@ code).
   once. With `md.editing.continueLists` on (it is off by default), Enter
   continues a bullet, numbered or task list and ends it on an empty item.
   The rules are the apps', pinned by the vector files every md edition
-  shares (`test/fixtures/family/`), and none of them touches fenced code or
+  shares (`test/fixtures/family/`). *Insert Table…*, *Format Table*,
+  *Insert Footnote*, *Insert Private Note*, *Insert Diagram…* and *Paste URL
+  as Link* are this extension's own. An insertion is planned, parsed as the
+  document would become, and refused if any other block would read
+  differently. None of the helpers touches fenced code or
   front matter. The formatting commands have no keys of their own, because
   Ctrl+B / ⌘B is VS Code's side bar; bind them in Keyboard Shortcuts.
 - **Math and diagrams.** TeX/LaTeX math (`$…$`, `$$…$$` and ` ```math `)

@@ -150,7 +150,23 @@ export const commands = {
   },
 };
 
+/** What the clipboard holds, and what the next question is answered with. */
+export const answers: { clipboard: string; input: string | undefined; pick: string | undefined } = {
+  clipboard: '',
+  input: undefined,
+  pick: undefined,
+};
+
+export const env = { clipboard: { readText: (): Promise<string> => Promise.resolve(answers.clipboard) } };
+
+export class SnippetString {
+  constructor(readonly value: string) {}
+}
+
 export const window = {
+  showInputBox: (): Promise<string | undefined> => Promise.resolve(answers.input),
+  showQuickPick: (items: readonly { label: string }[]): Promise<unknown> =>
+    Promise.resolve(items.find((item) => item.label === answers.pick)),
   /** Every information message shown, for the editing tests. */
   informed: [] as string[],
   showInformationMessage(message: string): Promise<void> {

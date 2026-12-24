@@ -367,6 +367,12 @@ describe('contributes.menus — where the commands are offered', () => {
       { command: 'md.toggleStrikethrough', when: 'editorLangId == markdown' },
       { command: 'md.toggleInlineCode', when: 'editorLangId == markdown' },
       { command: 'md.toggleTask', when: 'editorLangId == markdown' },
+      { command: 'md.insertTable', when: 'editorLangId == markdown' },
+      { command: 'md.formatTable', when: 'editorLangId == markdown' },
+      { command: 'md.insertFootnote', when: 'editorLangId == markdown' },
+      { command: 'md.insertNote', when: 'editorLangId == markdown' },
+      { command: 'md.insertDiagram', when: 'editorLangId == markdown' },
+      { command: 'md.pasteUrl', when: 'editorLangId == markdown' },
       // Only the Enter key runs this one.
       { command: 'md.continueListOnEnter', when: 'false' },
       { command: 'md.zoomIn', when: PANEL },
