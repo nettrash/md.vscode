@@ -184,6 +184,19 @@ code blocks that scroll sideways rather than wrap, thematic breaks and
 whose text begins with `note:`, written on a line of its own — stay in the
 file and never reach the page.
 
+### Editing helpers
+
+Toggle bold, italic, strikethrough, inline code and task checkboxes from
+the Command Palette, over every selection at once. Italic on bold text
+makes it bold italic, and a second call takes off what the first put on.
+The commands have no keys of their own; give them some in Keyboard
+Shortcuts.
+
+Turn on `md.editing.continueLists` and Enter continues the list you are
+writing with the next bullet, number or empty box. Enter on an empty item
+ends the list, or steps a nested one out a level. Fenced code and front
+matter are left alone.
+
 ### Syntax highlighting
 
 A fenced block that names its language reads with its keywords, comments
@@ -297,6 +310,8 @@ the context menus below.
 | **md: Export Diagram as SVG…** | One Mermaid, Graphviz or PlantUML diagram, or one chart, as a vector file | a Markdown, PlantUML, Graphviz or Mermaid editor is active, or one diagram file is selected |
 | **md: Preview Diagram** | Opens the diagram panel beside a diagram file | a PlantUML, Graphviz or Mermaid editor is active, or one diagram file is selected |
 | **md: Go to Heading…** / **Go to Note…** | Jump to a heading, or to one of the document's private notes, from a list that follows as you move through it | a Markdown editor is active |
+| **md: Toggle Bold** / **Italic** / **Strikethrough** / **Inline Code** | Put the format on the selected text, or take it off | a Markdown editor is active |
+| **md: Toggle Task Checkbox** | Tick or clear the tasks on the selected lines | a Markdown editor is active |
 | **md: Zoom In** / **Zoom Out** / **Reset Zoom** | Zoom the diagram in the diagram panel; Reset fits it to the panel again (Ctrl / ⌘ +, −, 0) | the diagram panel is the active editor |
 
 Mathematics is not on the SVG list, because KaTeX sets a formula as HTML
@@ -320,6 +335,7 @@ workspace or for one folder.
 | `md.highlight.enabled` | `true` | Syntax-highlight fenced code blocks that name a language |
 | `md.export.pageSize` | `A4` | Page size for PDF export: `A4`, `A5`, `Letter`, `Legal`, `6x9`, `5x8`, `5.5x8.5` |
 | `md.statusBar.wordCount` | `true` | The document's words and characters in the status bar while a Markdown editor is active, counted as the md apps count them; the selection's too when there is one |
+| `md.editing.continueLists` | `false` | Continue a bullet, numbered or task list on Enter; on an empty item, end it |
 | `md.lint.dialect` | `true` | Point out, at Information level, where md's Markdown differs from GitHub's |
 | `md.lint.rules` | *(all on)* | Which of the five differences are reported: `rawHtml`, `referenceLink`, `indentedCode`, `tableAfterParagraph`, `footnote` |
 

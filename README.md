@@ -72,6 +72,14 @@ code).
   four-space indent is a paragraph continuation rather than a code block.
   Each of those is a decision three shipping apps already made, and
   changing one here would make four documents out of one.
+- **Editing helpers.** *Toggle Bold*, *Italic*, *Strikethrough*, *Inline
+  Code* and *Task Checkbox* in the Command Palette, over every selection at
+  once. With `md.editing.continueLists` on (it is off by default), Enter
+  continues a bullet, numbered or task list and ends it on an empty item.
+  The rules are the apps', pinned by the vector files every md edition
+  shares (`test/fixtures/family/`), and none of them touches fenced code or
+  front matter. The formatting commands have no keys of their own, because
+  Ctrl+B / ⌘B is VS Code's side bar; bind them in Keyboard Shortcuts.
 - **Math and diagrams.** TeX/LaTeX math (`$…$`, `$$…$$` and ` ```math `)
   with **chemistry** notation (`\ce{…}` / `\pu{…}`) through the bundled
   mhchem extension, plus **Mermaid** (` ```mermaid `), **Graphviz**

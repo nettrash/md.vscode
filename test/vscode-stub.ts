@@ -141,7 +141,22 @@ export const workspace = {
   },
 };
 
+/** Every `executeCommand` call, for the Enter tests. */
+export const commands = {
+  executed: [] as unknown[][],
+  executeCommand(...call: unknown[]): Promise<void> {
+    commands.executed.push(call);
+    return Promise.resolve();
+  },
+};
+
 export const window = {
+  /** Every information message shown, for the editing tests. */
+  informed: [] as string[],
+  showInformationMessage(message: string): Promise<void> {
+    window.informed.push(message);
+    return Promise.resolve();
+  },
   /** Every `showTextDocument` call, for the Go to tests. */
   shown: [] as unknown[],
   showTextDocument(document: unknown): Promise<void> {
