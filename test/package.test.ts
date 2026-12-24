@@ -362,6 +362,22 @@ describe('contributes.menus — where the commands are offered', () => {
       },
       { command: 'md.goToHeading', when: 'editorLangId == markdown' },
       { command: 'md.goToNote', when: 'editorLangId == markdown' },
+      { command: 'md.documentStatistics', when: 'editorLangId == markdown' },
+      { command: 'md.workspaceStatistics', when: 'workspaceFolderCount != 0' },
+      { command: 'md.toggleBold', when: 'editorLangId == markdown' },
+      { command: 'md.toggleItalic', when: 'editorLangId == markdown' },
+      { command: 'md.toggleStrikethrough', when: 'editorLangId == markdown' },
+      { command: 'md.toggleInlineCode', when: 'editorLangId == markdown' },
+      { command: 'md.toggleTask', when: 'editorLangId == markdown' },
+      { command: 'md.insertTable', when: 'editorLangId == markdown' },
+      { command: 'md.formatTable', when: 'editorLangId == markdown' },
+      { command: 'md.insertFootnote', when: 'editorLangId == markdown' },
+      { command: 'md.insertNote', when: 'editorLangId == markdown' },
+      { command: 'md.insertDiagram', when: 'editorLangId == markdown' },
+      { command: 'md.pasteUrl', when: 'editorLangId == markdown' },
+      { command: 'md.updateToc', when: 'editorLangId == markdown' },
+      // Only the Enter key runs this one.
+      { command: 'md.continueListOnEnter', when: 'false' },
       { command: 'md.zoomIn', when: PANEL },
       { command: 'md.zoomOut', when: PANEL },
       { command: 'md.zoomReset', when: PANEL },
@@ -369,10 +385,35 @@ describe('contributes.menus — where the commands are offered', () => {
   });
 });
 
+const allKeybindings = (manifest.contributes as unknown as {
+  keybindings: readonly { command: string; key: string; mac?: string; when?: string }[];
+}).keybindings;
+
+describe('contributes.keybindings — Enter, only while the setting is on', () => {
+  const enter = allKeybindings.filter((k) => k.key === 'enter');
+
+  it('binds it once, behind md.editing.continueLists, and only where a list is', () => {
+    expect(enter.map((k) => k.command)).toEqual(['md.continueListOnEnter']);
+    const clauses = enter[0].when?.split(' && ') ?? [];
+    expect(clauses).toContain('config.md.editing.continueLists');
+    expect(clauses).toContain('editorLangId == markdown');
+    // Every other Enter stays VS Code's, and so does one in a comment box.
+    expect(clauses).toContain('md.caretInList');
+    expect(clauses).toContain('!commentEditorFocused');
+    // The suggestion list keeps Enter to accept with.
+    expect(clauses).toContain('!suggestWidgetVisible');
+    const { properties } = configuration as unknown as { properties: Record<string, { default: unknown }> };
+    expect(properties['md.editing.continueLists'].default).toBe(true);
+    expect(properties['md.export.embedLocalImages'].default).toBe(true);
+  });
+});
+
 describe('contributes.keybindings — zoom, and only in the diagram panel', () => {
-  const keybindings = (manifest.contributes as unknown as {
-    keybindings: readonly { command: string; key: string; mac?: string; when?: string }[];
-  }).keybindings;
+  const keybindings = allKeybindings.filter((k) => k.command.startsWith('md.zoom'));
+
+  it('leaves no key bound by anything but these two groups', () => {
+    expect(allKeybindings).toHaveLength(keybindings.length + 1);
+  });
 
   it('binds Ctrl/⌘ +, −, 0 and their keypad keys to the three zoom commands', () => {
     expect(keybindings.map((k) => [k.command, k.key, k.mac])).toEqual([

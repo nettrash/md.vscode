@@ -45,7 +45,10 @@ extension reads the document you are previewing and writes only the file
 or bundle you name when you ask for an export. A TextBundle or TextPack
 export also reads the images your document refers to by a relative path,
 from the document's own folder only, and copies them into what it
-writes. It also works in a folder you have
+writes. An HTML export puts the same images inside the page it writes,
+as they are: a photo keeps any details stored in it, such as where it was
+taken. Switching `md.export.embedLocalImages` off stops that. The extension
+also works in a folder you have
 not trusted (Restricted Mode) and in a virtual workspace such as GitHub
 Repositories, because nothing in it runs anything the folder supplies: it
 draws the text VS Code hands it with engines carried inside the
@@ -63,6 +66,20 @@ nothing is sent anywhere — there is no service behind it, and no network
 call is made for it at all. Switching the setting off stops the reading;
 leaving it on sends nothing either way.
 
+The same document is read a second time to find formulas, diagrams and plots that
+cannot be drawn (`md.lint.rendering`), with the engines carried inside the
+extension and under the same terms: in memory, on your machine, and nothing
+is sent.
+
+**Workspace Statistics** reads every Markdown file in the folder you have
+open, when you run it and at no other time. It adds up the numbers in
+memory, shows them, and keeps nothing.
+
+The clipboard is read in one place: **Paste URL as Link**, when you run it,
+reads the copied text to see whether it is a web address. If it is, it
+becomes the link's address in your document; if not, it is dropped. The
+address is not opened or checked, and nothing is kept.
+
 The extension's own settings are ordinary VS Code settings, written by
 the editor into your user or workspace `settings.json` and readable by
 you at any time. They are, in full: which palette the preview draws in
@@ -70,10 +87,14 @@ you at any time. They are, in full: which palette the preview draws in
 `md.preview.codeFont`), whether each engine is enabled
 (`md.math.enabled`, `md.diagrams.mermaid`, `md.diagrams.graphviz`,
 `md.diagrams.plantuml`, `md.diagrams.plot`, `md.highlight.enabled`), the
-page size used for PDF export (`md.export.pageSize`), whether the
+page size used for PDF export (`md.export.pageSize`), whether an HTML
+export carries your local images (`md.export.embedLocalImages`), whether the
 Markdown-dialect lint runs and which of its rules (`md.lint.dialect`,
-`md.lint.rules`), and whether the status bar shows the word count
-(`md.statusBar.wordCount`). Beyond those the extension stores nothing at all: no
+`md.lint.rules`), whether formulas and diagrams that cannot be drawn are
+reported (`md.lint.rendering`), whether the status bar shows the word count
+(`md.statusBar.wordCount`), whether Enter continues a list
+(`md.editing.continueLists`), and how deep a table of contents goes and
+whether it is numbered (`md.toc.maxLevel`, `md.toc.style`). Beyond those the extension stores nothing at all: no
 database, no cache, no recent-documents list, and nothing in VS Code's
 global or workspace state. None of it leaves your machine, and none of it
 contains personal information. If a future version remembers anything

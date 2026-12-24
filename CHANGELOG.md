@@ -22,6 +22,72 @@ missing between the two, because the number is the family's rather than
 this extension's own count, and this extension has simply stepped into
 it.
 
+## [1.7.0] — 2026-12-24
+
+### Added
+
+- **Formatting commands.** *Toggle Bold*, *Italic*, *Strikethrough* and
+  *Inline Code*, over every selection at once. They follow the md apps'
+  own rules, from the same shared vectors, so italic on bold text makes it
+  bold italic, and a second call takes off what the first put on. (#16)
+- **Toggle Task Checkbox** ticks or clears the tasks on the selected
+  lines. (#16)
+- **Lists that continue on Enter.** The next bullet, number or empty box, as
+  the md apps write it; Enter on an empty item ends the list, or steps a
+  nested one out a level. Outside a list Enter is VS Code's own, and where
+  Markdown All in One is installed lists are left to it.
+  `md.editing.continueLists` turns this off. (#16)
+- **Insert Table…** asks for a size and puts an empty table on lines of its
+  own; Tab goes from cell to cell. **Format Table** lines up the columns of
+  the table the caret is in, and changes nothing but the space around its
+  cells: a cell past the last column, an escaped pipe and the table's
+  indentation all stay. (#16)
+- **Insert Footnote**, **Insert Private Note** and **Insert Diagram…**. A
+  footnote's reference goes at the caret and its definition at the end of
+  the document, under a number nothing uses yet. Notes and diagrams go
+  below the paragraph the caret is in, never into it, and no command
+  replaces what is selected. (#16)
+- **Paste URL as Link** makes the selected text, in every selection, a link
+  to the copied address. (#16)
+- **Insert or Update Table of Contents.** A list of links to the document's
+  headings, below the paragraph the caret is in, between `<!-- md-toc -->`
+  and `<!-- /md-toc -->`. Run it again and the list between the markers is
+  brought up to date; nothing outside them changes. The links are the
+  anchors md gives the headings, repeated and non-English ones included.
+  `md.toc.maxLevel` (3) sets how deep it goes and `md.toc.style` makes it
+  numbered. (#17)
+- **HTML export with your images inside it.** *Export as HTML…* now writes
+  the local images a document refers to into the file itself, so it can be
+  sent on its own. Only the document's own folder is read, up to 20 MB an image and
+  50 MB in all, and the message after the export names any image left out
+  and why. Images on the web stay links; nothing is downloaded. An image
+  used twice is written twice, and photos keep any details stored in them,
+  such as where they were taken. Switch `md.export.embedLocalImages` off and
+  the export is exactly what it was. (#22)
+- **Document Statistics.** A list of what the document holds: words,
+  characters and reading time as the status bar has them, the words a
+  reader sees on the page, the selection's share, and the headings,
+  paragraphs, tables, code blocks, diagrams, links, images, footnotes,
+  private notes and tasks. **Workspace Statistics** adds up every Markdown
+  file in the folder, when you ask and not before, and can be
+  cancelled. (#21)
+- **Warnings for formulas and diagrams that cannot be drawn.** A mistake
+  in a formula, chemistry included, a Mermaid, PlantUML or Graphviz diagram
+  or a plot is underlined and listed in the Problems pane with the engine's
+  own reason, shortly after you stop typing, and goes when it is fixed. A
+  PlantUML class, state or other diagram that the built-in preview cannot
+  draw is pointed out too, as information, with a quick fix, **Open Full
+  Diagram Preview**, that shows it beside the text. An engine that is
+  switched off is not checked, and `md.lint.rendering` turns all of this
+  off. (#18)
+
+None of the editing commands touches fenced code or front matter.
+
+### Fixed
+
+- The README and the Marketplace page said PlantUML's salt wireframes draw.
+  The PlantUML bundled with md has no salt, and answers with an error page.
+
 ## [1.6.0] — 2026-10-11
 
 ### Added

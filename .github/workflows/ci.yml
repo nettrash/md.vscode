@@ -16,7 +16,9 @@ on:
     # release.
     tags: [ "v*.*.*" ]
   pull_request:
-    branches: [ "master", "main" ]
+    # And the version branches, such as `v1.7.0`, where a release's pull
+    # requests are merged before the whole of it goes to `master`.
+    branches: [ "master", "main", "v*.*.*" ]
 
 jobs:
   build-test:

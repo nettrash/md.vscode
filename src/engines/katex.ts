@@ -81,7 +81,7 @@ import { richPath, requireRich } from './paths';
 
 /** The sliver of KaTeX's surface we use. */
 interface Katex {
-  renderToString(tex: string, options: { displayMode: boolean; throwOnError: boolean }): string;
+  renderToString(tex: string, options: { displayMode: boolean; throwOnError: boolean; strict?: 'ignore' }): string;
 }
 
 /** Node's module wrapper, as a callable. */
@@ -185,4 +185,45 @@ export function renderMath(tex: string, displayMode: boolean): string | null {
       return null;
     }
   });
+}
+
+/** What KaTeX has against a formula, and the part of it that is at fault when that is known. */
+export interface MathFault {
+  readonly message: string;
+  readonly start: number | null;
+  readonly length: number;
+}
+
+const faults = new MemoCache(MATH_CACHE_ENTRIES);
+
+/**
+ * Why KaTeX cannot typeset `tex`, or null when it can — or is not there to ask.
+ *
+ * For the editor's warnings, VS Code only. The page's own render is untouched:
+ * this asks again with `throwOnError`, and keeps the answer.
+ */
+export function mathFault(tex: string, displayMode: boolean): MathFault | null {
+  const instance = katex();
+  if (instance === null) return null;
+  const answer = faults.memo([tex, displayMode ? 'display' : 'inline'], () => {
+    try {
+      // `ignore`: what `strict` would log is not an error, and was logged once already.
+      instance.renderToString(tex, { displayMode, throwOnError: true, strict: 'ignore' });
+      return null;
+    } catch (error) {
+      const { message, rawMessage, position, length } = error as Error & { rawMessage?: string; position?: number; length?: number };
+      let start: number | null = null;
+      if (position !== undefined && length !== undefined && length > 0) {
+        // A position can be in what a macro expanded to rather than in `tex`.
+        // KaTeX underlines the characters it means in its message, so the two
+        // can be compared.
+        const underlined = tex.slice(position, position + length).replace(/[^]/g, '$&\u0332');
+        if (underlined !== '' && message.includes(underlined)) start = position;
+      }
+      // A command takes the space after it along; the underline need not.
+      const size = start === null ? 0 : tex.slice(start, start + (length ?? 0)).trimEnd().length;
+      return JSON.stringify({ message: rawMessage ?? message, start: size === 0 ? null : start, length: size } satisfies MathFault);
+    }
+  });
+  return answer === null ? null : (JSON.parse(answer) as MathFault);
 }

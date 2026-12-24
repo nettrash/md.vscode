@@ -2,7 +2,7 @@
   "name": "md-vscode",
   "displayName": "md",
   "description": "Markdown preview with math, chemistry, charts and diagrams: KaTeX, Mermaid, Graphviz, PlantUML and a built-in plotter, all on-device with nothing sent anywhere. Exports to HTML, PDF, EPUB, LaTeX and SVG.",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "publisher": "nettrash",
   "license": "MIT",
   "author": {
@@ -192,6 +192,81 @@
         "category": "md"
       },
       {
+        "command": "md.documentStatistics",
+        "title": "Document Statistics",
+        "category": "md"
+      },
+      {
+        "command": "md.workspaceStatistics",
+        "title": "Workspace Statistics",
+        "category": "md"
+      },
+      {
+        "command": "md.toggleBold",
+        "title": "Toggle Bold",
+        "category": "md"
+      },
+      {
+        "command": "md.toggleItalic",
+        "title": "Toggle Italic",
+        "category": "md"
+      },
+      {
+        "command": "md.toggleStrikethrough",
+        "title": "Toggle Strikethrough",
+        "category": "md"
+      },
+      {
+        "command": "md.toggleInlineCode",
+        "title": "Toggle Inline Code",
+        "category": "md"
+      },
+      {
+        "command": "md.toggleTask",
+        "title": "Toggle Task Checkbox",
+        "category": "md"
+      },
+      {
+        "command": "md.insertTable",
+        "title": "Insert Table…",
+        "category": "md"
+      },
+      {
+        "command": "md.formatTable",
+        "title": "Format Table",
+        "category": "md"
+      },
+      {
+        "command": "md.insertFootnote",
+        "title": "Insert Footnote",
+        "category": "md"
+      },
+      {
+        "command": "md.insertNote",
+        "title": "Insert Private Note",
+        "category": "md"
+      },
+      {
+        "command": "md.insertDiagram",
+        "title": "Insert Diagram…",
+        "category": "md"
+      },
+      {
+        "command": "md.pasteUrl",
+        "title": "Paste URL as Link",
+        "category": "md"
+      },
+      {
+        "command": "md.updateToc",
+        "title": "Insert or Update Table of Contents",
+        "category": "md"
+      },
+      {
+        "command": "md.continueListOnEnter",
+        "title": "Continue List on Enter",
+        "category": "md"
+      },
+      {
         "command": "md.zoomIn",
         "title": "Zoom In",
         "category": "md",
@@ -340,6 +415,66 @@
           "when": "editorLangId == markdown"
         },
         {
+          "command": "md.documentStatistics",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.workspaceStatistics",
+          "when": "workspaceFolderCount != 0"
+        },
+        {
+          "command": "md.toggleBold",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.toggleItalic",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.toggleStrikethrough",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.toggleInlineCode",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.toggleTask",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.insertTable",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.formatTable",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.insertFootnote",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.insertNote",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.insertDiagram",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.pasteUrl",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.updateToc",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.continueListOnEnter",
+          "when": "false"
+        },
+        {
           "command": "md.zoomIn",
           "when": "activeWebviewPanelId == 'md.diagramPreview'"
         },
@@ -376,6 +511,11 @@
       ]
     },
     "keybindings": [
+      {
+        "command": "md.continueListOnEnter",
+        "key": "enter",
+        "when": "config.md.editing.continueLists && md.caretInList && !commentEditorFocused && editorTextFocus && editorLangId == markdown && !editorReadonly && !editorHasMultipleSelections && !suggestWidgetVisible && vim.mode != 'Normal' && vim.mode != 'Visual' && vim.mode != 'VisualLine' && vim.mode != 'VisualBlock'"
+      },
       {
         "command": "md.zoomIn",
         "key": "ctrl+=",
@@ -478,6 +618,12 @@
           "description": "Syntax-highlight fenced code blocks that name a language.",
           "scope": "resource"
         },
+        "md.export.embedLocalImages": {
+          "type": "boolean",
+          "default": true,
+          "description": "Export as HTML puts the document's local images inside the file, so it can be sent on its own. Only images in the document's own folder and below are read, up to 20 MB each and 50 MB in all; images on the web stay links. While this is off, every image stays the link you wrote.",
+          "scope": "resource"
+        },
         "md.export.pageSize": {
           "type": "string",
           "enum": [
@@ -497,6 +643,36 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Show the document's words and characters in the status bar while a Markdown editor is active — counted as the md apps count them, and the selection's too when there is one.",
+          "scope": "resource"
+        },
+        "md.editing.continueLists": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Continue a bullet, numbered or task list when Enter is pressed in one, as the md apps do. Enter on an empty item ends the list, and on an empty nested one steps out a level. Fenced code and front matter are left alone. Outside a list, and while this is off, md does not touch the Enter key. If Markdown All in One is installed, lists are left to it unless you switch this on in your own settings.",
+          "scope": "window"
+        },
+        "md.toc.maxLevel": {
+          "type": "integer",
+          "default": 3,
+          "minimum": 1,
+          "maximum": 6,
+          "description": "The deepest heading level that Insert or Update Table of Contents lists: 1 for # headings only, 6 for all of them.",
+          "scope": "resource"
+        },
+        "md.toc.style": {
+          "type": "string",
+          "enum": [
+            "bulleted",
+            "ordered"
+          ],
+          "default": "bulleted",
+          "description": "Whether Insert or Update Table of Contents writes a bulleted or a numbered list.",
+          "scope": "resource"
+        },
+        "md.lint.rendering": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn, in the Problems pane and with an underline, about formulas, diagrams and plots that cannot be drawn, and say why. PlantUML diagrams that only the built-in preview cannot draw are pointed out as information. An engine that is switched off is not checked.",
           "scope": "resource"
         },
         "md.lint.dialect": {

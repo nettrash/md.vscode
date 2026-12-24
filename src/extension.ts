@@ -40,10 +40,13 @@ import { setRichRoot } from './engines/paths';
 //  is why it has a `dispose` of its own beside the subscriptions.
 //
 import { disposeDialectLint, registerDialectLint } from './lint/diagnostics';
+import { registerRenderingDiagnostics } from './lint/renderingDiagnostics';
 import { richDirectory } from './preview/assets';
 import { affectsPreview, readConfig } from './preview/config';
 import { disposeDiagramPreviews, registerDiagramPreviews } from './preview/diagramPreview';
+import { registerEditing } from './editing/commands';
 import { registerGoTo } from './navigate/goTo';
+import { registerStatistics } from './status/commands';
 import { registerWordCount } from './status/wordCount';
 import { extendMarkdownIt } from './preview/markdownItHook';
 
@@ -73,11 +76,21 @@ export function activate(context: vscode.ExtensionContext): MdApi {
   // down, hence `disposeDialectLint` in `deactivate` below.
   registerDialectLint(context);
 
+  // Warnings for the formulas, diagrams and plots md cannot draw.
+  registerRenderingDiagnostics(context);
+
   // The word and character count in the status bar — the apps' footer.
   registerWordCount(context);
 
+  // Document Statistics and Workspace Statistics: counted when asked, not here.
+  registerStatistics(context);
+
   // Go to Heading… and Go to Note… — the apps' Contents and Notes menus.
   registerGoTo(context);
+
+  // Bold, Italic, Strikethrough, Inline Code and task boxes — the apps' Format
+  // menu — and lists that continue on Enter, when the setting is on.
+  registerEditing(context);
 
   context.subscriptions.push(
     // The palette, the two font stacks and `data-md-dark` are baked into the

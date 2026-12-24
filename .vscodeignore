@@ -9,8 +9,9 @@
 # its reason, in the habit of the Android repo's .gitignore.
 #
 # What must survive this file, and why:
-#   dist/**       the two esbuild bundles — the extension host entry point
-#                 named by package.json `main`.
+#   dist/**       the esbuild bundles — the extension host entry point named
+#                 by package.json `main`, and the diagram-checking thread it
+#                 starts by path.
 #   media/**      the icon, the preview script and stylesheet, and the
 #                 whole of `media/rich/` — the vendored engines are read
 #                 from disk at run time, so every byte of them must ship.

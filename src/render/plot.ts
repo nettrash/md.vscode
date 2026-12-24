@@ -231,6 +231,9 @@ export function plotSVG(source: string): string {
 
 /** Everything that makes a block unrenderable, with the message the reader sees. */
 export class PlotError extends Error {
+  /** The fence's line at fault, from 0, for the editor's warning; the apps have no equivalent. */
+  line: number | null = null;
+
   constructor(message: string) {
     super(message);
     this.name = 'PlotError';
@@ -370,20 +373,25 @@ export function parsePlot(source: string): PlotSpec {
     hasDirectives: false,
   };
 
-  for (const raw of splitLines(source)) {
+  for (const [index, raw] of splitLines(source).entries()) {
     const line = trim(raw);
     if (line.length === 0) continue;
     if (line.charAt(0) === '#') continue;
-    const directive = matchDirective(line);
-    if (directive !== null) {
-      applyDirective(spec, directive.key, directive.value);
-      spec.hasDirectives = true;
-      continue;
+    try {
+      const directive = matchDirective(line);
+      if (directive !== null) {
+        applyDirective(spec, directive.key, directive.value);
+        spec.hasDirectives = true;
+        continue;
+      }
+      if (spec.series.length === MAX_SERIES) {
+        throw new PlotError(`too many series (limit ${MAX_SERIES})`);
+      }
+      spec.series.push(parseSeries(line));
+    } catch (error) {
+      if (error instanceof PlotError) error.line = index;
+      throw error;
     }
-    if (spec.series.length === MAX_SERIES) {
-      throw new PlotError(`too many series (limit ${MAX_SERIES})`);
-    }
-    spec.series.push(parseSeries(line));
   }
 
   if (!(spec.xMax > spec.xMin)) throw new PlotError('x range must be increasing');

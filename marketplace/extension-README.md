@@ -127,11 +127,12 @@ One boundary is worth knowing before you meet it. PlantUML lays some
 diagrams out itself and hands the rest to Graphviz, and Graphviz is
 WebAssembly, which VS Code's built-in Markdown preview forbids. So in the
 **preview** you get sequence diagrams, the modern activity syntax
-(`start` / `if` / `stop`), mind maps, Gantt charts, WBS, JSON, YAML, salt
-wireframes and timing diagrams; class, state, component, object,
+(`start` / `if` / `stop`), mind maps, Gantt charts, WBS, JSON, YAML and
+timing diagrams; class, state, component, object,
 use-case, deployment and ER diagrams — and the legacy `(*) -->` activity
 syntax — show their source instead, after a pause. They are not lost:
-**md: Preview Diagram** draws them in md's own panel, and every export —
+**Open Full Diagram Preview**, the quick fix on such a block, draws it in
+md's own panel, as **md: Preview Diagram** does for a file, and every export —
 HTML, PDF, EPUB, SVG — draws them too, because those render in a webview
 this extension owns and can allow WebAssembly in.
 
@@ -184,6 +185,36 @@ code blocks that scroll sideways rather than wrap, thematic breaks and
 whose text begins with `note:`, written on a line of its own — stay in the
 file and never reach the page.
 
+### Editing helpers
+
+Toggle bold, italic, strikethrough, inline code and task checkboxes from
+the Command Palette, over every selection at once. Italic on bold text
+makes it bold italic, and a second call takes off what the first put on.
+The commands have no keys of their own; give them some in Keyboard
+Shortcuts.
+
+**Insert Table…** asks for a size and gives you an empty table to Tab
+through. **Format Table** lines up the columns of the table you are in,
+without touching what the cells say. **Insert Footnote** puts the reference
+at the caret and the note at the end of the document; **Insert Private
+Note** and **Insert Diagram…** go on lines of their own, below the
+paragraph you are in. **Paste URL as Link** turns the selected text into a
+link to the address you copied.
+
+Enter continues the list you are writing with the next bullet, number or
+empty box. Enter on an empty item ends the list, or steps a nested one out a
+level. Fenced code and front matter are left alone. If you have Markdown All
+in One, lists are left to it. `md.editing.continueLists` turns this off.
+
+### Table of contents
+
+**Insert or Update Table of Contents** writes a list of links to your
+headings. Run it again after editing and the list is brought up to date.
+It lives between two comments, `<!-- md-toc -->` and `<!-- /md-toc -->`,
+which never show on the page; keep them, and nothing outside them is
+touched. `md.toc.maxLevel` sets how deep it goes, `md.toc.style` makes it
+numbered. The links work in the preview and in HTML, PDF and EPUB exports.
+
 ### Syntax highlighting
 
 A fenced block that names its language reads with its keywords, comments
@@ -213,6 +244,9 @@ same commands, and with nothing about how a `.md` file behaves changed.
 
 *Export as HTML…* writes one self-contained file that opens anywhere with
 nothing beside it — diagrams as drawings, formulas as selectable text.
+The images in the document's folder go into the file too, and md tells you
+about any it had to leave out; `md.export.embedLocalImages` turns that off.
+Images on the web stay links.
 *Export as PDF…* prints that same page at A4, A5, US Letter or Legal, or
 at a print-on-demand trim size (6 × 9″, 5 × 8″, 5.5 × 8.5″).
 *Export as EPUB…* builds an e-book whose table of contents is the
@@ -281,6 +315,15 @@ the foot of the file is cited, and `[^a-z]` in a sentence about regular
 expressions is a character class rather than a citation. Switch it off entirely with
 `md.lint.dialect`, or one rule at a time with `md.lint.rules`.
 
+### Mistakes in formulas and diagrams
+
+A formula, a Mermaid, PlantUML or Graphviz diagram or a plot that cannot be
+drawn is underlined where the engine says the mistake is, with its reason in
+the Problems pane. PlantUML's class, state and other Graphviz-based diagrams
+are fine but the built-in preview cannot draw them: the quick fix **Open Full
+Diagram Preview** shows such a diagram beside your text. `md.lint.rendering`
+turns this off.
+
 ## Commands
 
 All of them appear in the Command Palette under the **md** category, and in
@@ -297,6 +340,14 @@ the context menus below.
 | **md: Export Diagram as SVG…** | One Mermaid, Graphviz or PlantUML diagram, or one chart, as a vector file | a Markdown, PlantUML, Graphviz or Mermaid editor is active, or one diagram file is selected |
 | **md: Preview Diagram** | Opens the diagram panel beside a diagram file | a PlantUML, Graphviz or Mermaid editor is active, or one diagram file is selected |
 | **md: Go to Heading…** / **Go to Note…** | Jump to a heading, or to one of the document's private notes, from a list that follows as you move through it | a Markdown editor is active |
+| **md: Document Statistics** | Words, reading time, headings, tasks, links and the rest, for the document and the selection | a Markdown editor is active |
+| **md: Workspace Statistics** | The same totals for every Markdown file in the open folder; can be cancelled | a folder is open |
+| **md: Toggle Bold** / **Italic** / **Strikethrough** / **Inline Code** | Put the format on the selected text, or take it off | a Markdown editor is active |
+| **md: Toggle Task Checkbox** | Tick or clear the tasks on the selected lines | a Markdown editor is active |
+| **md: Insert Table…** / **Format Table** | A new table of the size you give, or the columns of the one you are in lined up | a Markdown editor is active |
+| **md: Insert Footnote** / **Private Note** / **Diagram…** | A footnote with the next free number, a note only you see, or a Mermaid, PlantUML, Graphviz or plot block | a Markdown editor is active |
+| **md: Paste URL as Link** | Makes the selected text a link to the copied address | a Markdown editor is active |
+| **md: Insert or Update Table of Contents** | A list of links to the headings, or the one already there brought up to date | a Markdown editor is active |
 | **md: Zoom In** / **Zoom Out** / **Reset Zoom** | Zoom the diagram in the diagram panel; Reset fits it to the panel again (Ctrl / ⌘ +, −, 0) | the diagram panel is the active editor |
 
 Mathematics is not on the SVG list, because KaTeX sets a formula as HTML
@@ -318,8 +369,13 @@ workspace or for one folder.
 | `md.diagrams.plantuml` | `true` | Render ` ```plantuml ` and ` ```puml ` blocks |
 | `md.diagrams.plot` | `true` | Draw ` ```plot ` blocks as charts |
 | `md.highlight.enabled` | `true` | Syntax-highlight fenced code blocks that name a language |
+| `md.export.embedLocalImages` | `true` | *Export as HTML…* puts local images inside the file, up to 20 MB each and 50 MB in all |
 | `md.export.pageSize` | `A4` | Page size for PDF export: `A4`, `A5`, `Letter`, `Legal`, `6x9`, `5x8`, `5.5x8.5` |
 | `md.statusBar.wordCount` | `true` | The document's words and characters in the status bar while a Markdown editor is active, counted as the md apps count them; the selection's too when there is one |
+| `md.editing.continueLists` | `true` | Continue a bullet, numbered or task list on Enter; on an empty item, end it |
+| `md.toc.maxLevel` | `3` | The deepest heading level a table of contents lists, 1 to 6 |
+| `md.toc.style` | `bulleted` | Table of contents as a list that is `bulleted` or `ordered` |
+| `md.lint.rendering` | `true` | Warn about formulas, diagrams and plots that cannot be drawn, with the reason, and point out PlantUML diagrams the built-in preview cannot draw |
 | `md.lint.dialect` | `true` | Point out, at Information level, where md's Markdown differs from GitHub's |
 | `md.lint.rules` | *(all on)* | Which of the five differences are reported: `rawHtml`, `referenceLink`, `indentedCode`, `tableAfterParagraph`, `footnote` |
 
@@ -331,7 +387,7 @@ among those switches: there is no engine behind them, so turning
 `md.diagrams.plot` off loads nothing less — it is there for when the numbers
 behind a figure are what you would rather read.
 
-## Themeing
+## Theming
 
 By default the preview looks like the rest of your editor. It takes the
 colours of your current colour theme and the typography of the built-in
