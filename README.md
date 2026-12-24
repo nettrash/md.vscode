@@ -192,7 +192,8 @@ code).
   that opens anywhere with nothing beside it — diagrams as drawings,
   formulas as selectable text — where "self-contained" means engines and
   fonts, not assets: an image you linked yourself travels as the link you
-  wrote. *Export as PDF…* prints the same page at A4, A5, US Letter or
+  wrote, unless `md.export.embedLocalImages` is on, which puts the images
+  from the document's own folder into the file. *Export as PDF…* prints the same page at A4, A5, US Letter or
   Legal, or a print-on-demand trim size (6 × 9″, 5 × 8″, 5.5 × 8.5″).
   *Export as EPUB…* makes an e-book whose contents are the document's own
   headings, with an identifier derived from the title so re-exporting

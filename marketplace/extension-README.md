@@ -243,6 +243,9 @@ same commands, and with nothing about how a `.md` file behaves changed.
 
 *Export as HTML…* writes one self-contained file that opens anywhere with
 nothing beside it — diagrams as drawings, formulas as selectable text.
+Your own images stay links unless you switch on
+`md.export.embedLocalImages`, which puts those in the document's folder
+into the file and tells you about any it had to leave out.
 *Export as PDF…* prints that same page at A4, A5, US Letter or Legal, or
 at a print-on-demand trim size (6 × 9″, 5 × 8″, 5.5 × 8.5″).
 *Export as EPUB…* builds an e-book whose table of contents is the
@@ -354,6 +357,7 @@ workspace or for one folder.
 | `md.diagrams.plantuml` | `true` | Render ` ```plantuml ` and ` ```puml ` blocks |
 | `md.diagrams.plot` | `true` | Draw ` ```plot ` blocks as charts |
 | `md.highlight.enabled` | `true` | Syntax-highlight fenced code blocks that name a language |
+| `md.export.embedLocalImages` | `false` | *Export as HTML…* puts local images inside the file, up to 20 MB each and 50 MB in all |
 | `md.export.pageSize` | `A4` | Page size for PDF export: `A4`, `A5`, `Letter`, `Legal`, `6x9`, `5x8`, `5.5x8.5` |
 | `md.statusBar.wordCount` | `true` | The document's words and characters in the status bar while a Markdown editor is active, counted as the md apps count them; the selection's too when there is one |
 | `md.editing.continueLists` | `false` | Continue a bullet, numbered or task list on Enter; on an empty item, end it |

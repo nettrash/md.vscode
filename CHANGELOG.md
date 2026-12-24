@@ -55,6 +55,14 @@ it.
   anchors md gives the headings, repeated and non-English ones included.
   `md.toc.maxLevel` (3) sets how deep it goes and `md.toc.style` makes it
   numbered. (#17)
+- **HTML export with your images inside it.** Switch on
+  `md.export.embedLocalImages` and *Export as HTML…* writes the local
+  images a document refers to into the file itself, so it can be sent on
+  its own. Only the document's own folder is read, up to 20 MB an image and
+  50 MB in all, and the message after the export names any image left out
+  and why. Images on the web stay links; nothing is downloaded. An image
+  used twice is written twice. Off by default, and the export is then
+  exactly what it was. (#22)
 
 None of these touches fenced code or front matter.
 

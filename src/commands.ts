@@ -150,7 +150,8 @@ interface BatchFormat {
   readonly extension: string;
   /** Named in the progress notification and the summary. */
   readonly label: string;
-  readonly bytes: (document: vscode.TextDocument) => Promise<Uint8Array> | Uint8Array;
+  /** `note` takes anything the author should hear about a file that did export. */
+  readonly bytes: (document: vscode.TextDocument, note: (text: string) => void) => Promise<Uint8Array> | Uint8Array;
   /**
    * The languages a batch takes, by VS Code language id. HTML and EPUB draw a
    * bare PlantUML or Graphviz file as its diagram; LaTeX has nothing to say
@@ -180,7 +181,7 @@ const COMMANDS: readonly CommandSpec[] = [
     id: 'md.exportHtml',
     title: 'Export as HTML',
     run: exportHtml,
-    batch: { extension: 'html', label: 'HTML', bytes: (document) => htmlBytes(document, true), languages: DOCUMENT_LANGUAGES },
+    batch: { extension: 'html', label: 'HTML', bytes: (document, note) => htmlBytes(document, true, note), languages: DOCUMENT_LANGUAGES },
   },
   { id: 'md.exportPdf', title: 'Export as PDF', run: exportPdf },
   {
@@ -360,6 +361,7 @@ async function runBatch(
   );
 
   const failures: string[] = [];
+  const notes: string[] = [];
   let exported = 0;
   let cancelled = false;
 
@@ -386,7 +388,7 @@ async function runBatch(
           // The open document when there is one, so an unsaved edit is in the
           // export; the file on disk otherwise.
           const document = await vscode.workspace.openTextDocument(source);
-          const bytes = await format.bytes(document);
+          const bytes = await format.bytes(document, (note) => notes.push(`${path.basename(source.path)} — ${note}`));
           await vscode.workspace.fs.writeFile(vscode.Uri.joinPath(folder, name), bytes);
           exported++;
         } catch (err) {
@@ -398,7 +400,7 @@ async function runBatch(
     },
   );
 
-  await reportBatch(folder, exported, failures, skipped, cancelled);
+  await reportBatch(folder, exported, failures, notes, skipped, cancelled);
 }
 
 /**
@@ -442,6 +444,7 @@ async function reportBatch(
   folder: vscode.Uri,
   exported: number,
   failures: readonly string[],
+  notes: readonly string[],
   skipped: number,
   cancelled: boolean,
 ): Promise<void> {
@@ -450,6 +453,7 @@ async function reportBatch(
   if (failures.length > 0) parts.push(`${failures.length} failed`);
   if (skipped > 0) parts.push(`${files(skipped)} skipped — not Markdown`);
   if (cancelled) parts.push('cancelled');
+  if (notes.length > 0) parts.push(`images left out of ${files(notes.length)}`);
 
   const headline = `md: ${parts.join(', ')} — ${path.basename(folder.path)}`;
   const reveal = 'Reveal';
@@ -459,7 +463,9 @@ async function reportBatch(
       void vscode.window.showWarningMessage(headline);
       return;
     }
-    const choice = await vscode.window.showInformationMessage(headline, reveal);
+    const details = 'Details';
+    const choice = await vscode.window.showInformationMessage(headline, ...(notes.length > 0 ? [reveal, details] : [reveal]));
+    if (choice === details) await vscode.window.showInformationMessage(headline, { modal: true, detail: notes.join('\n') });
     if (choice === reveal) await vscode.commands.executeCommand('revealFileInOS', folder);
     return;
   }
@@ -468,7 +474,7 @@ async function reportBatch(
   // the author needs to look at, and the detail of a modal message scrolls.
   const choice = await vscode.window.showWarningMessage(
     headline,
-    { modal: true, detail: failures.join('\n') },
+    { modal: true, detail: [...failures, ...notes].join('\n') },
     reveal,
   );
   if (choice === reveal) await vscode.commands.executeCommand('revealFileInOS', folder);
