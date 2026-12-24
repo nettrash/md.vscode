@@ -15,12 +15,15 @@
 
 import * as vscode from 'vscode';
 
+import type { Block } from '../render/types';
 import type { InlineFormat } from './formatting';
-import { LfText, planFormat, planTasks, type Place, type Span } from './plan';
+import { DIAGRAMS, NOTE_SNIPPET, plainText, planBlock, planFootnote } from './insert';
+import { LfText, linkTarget, planFormat, planLinks, planTasks, type Place, type Replacement, type Span } from './plan';
 import { smartEnter } from './smartEnter';
+import { parseTableSize, planTables, tableSnippet } from './tables';
 
 /** As much of a `TextEditor` as the helpers drive. */
-export type EditingEditor = Pick<vscode.TextEditor, 'document' | 'selections' | 'edit' | 'revealRange'>;
+export type EditingEditor = Pick<vscode.TextEditor, 'document' | 'selections' | 'edit' | 'insertSnippet' | 'revealRange'>;
 
 const FORMATS: Readonly<Record<string, InlineFormat>> = {
   'md.toggleBold': 'bold',
@@ -36,33 +39,102 @@ function inform(message: string): void {
   void vscode.window.showInformationMessage(`md: ${message}`);
 }
 
-export async function toggleFormatting(editor: EditingEditor, format: InlineFormat): Promise<void> {
-  const before = editor.selections;
-  const plan = planFormat(editor.document.getText(), before, format);
-  if (plan.kind === 'code') return inform('formatting does not apply inside a code block or front matter.');
-  if (plan.kind === 'overlap') return inform('the selections share a marker, so nothing was changed.');
+const eolOf = (editor: EditingEditor): string => (editor.document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n');
 
-  const eol = editor.document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n';
+const STALE = 'the document changed before the edit could be made.';
+
+/** Make the edits as one undo step, then put the selections where they belong. */
+async function apply(editor: EditingEditor, edits: readonly Replacement[], selections?: readonly Span[]): Promise<boolean> {
+  const before = editor.selections;
+  const eol = eolOf(editor);
   const applied = await editor.edit((edit) => {
-    for (const e of plan.edits) edit.replace(range(e), e.text.replaceAll('\n', eol));
+    for (const e of edits) edit.replace(range(e), e.text.replaceAll('\n', eol));
   });
-  if (!applied) return inform('the document changed before the edit could be made.');
-  editor.selections = plan.selections.map((span, k) => {
+  if (!applied) {
+    inform(STALE);
+    return false;
+  }
+  if (selections === undefined) return true;
+  editor.selections = selections.map((span, k) => {
     // A selection made backwards keeps its caret at the front.
     const reversed = before[k].active.line === before[k].start.line && before[k].active.character === before[k].start.character;
     return reversed
       ? new vscode.Selection(position(span.end), position(span.start))
       : new vscode.Selection(position(span.start), position(span.end));
   });
+  return true;
+}
+
+export async function toggleFormatting(editor: EditingEditor, format: InlineFormat): Promise<void> {
+  const plan = planFormat(editor.document.getText(), editor.selections, format);
+  if (plan.kind === 'none') return inform('formatting does not apply inside a code block or front matter.');
+  if (plan.kind === 'overlap') return inform('the selections share a marker, so nothing was changed.');
+  await apply(editor, plan.edits, plan.selections);
 }
 
 export async function toggleTasks(editor: EditingEditor): Promise<void> {
   const edits = planTasks(editor.document.getText(), editor.selections);
   if (edits.length === 0) return inform('there is no task on the selected lines.');
-  const applied = await editor.edit((edit) => {
-    for (const e of edits) edit.replace(range(e), e.text);
+  await apply(editor, edits);
+}
+
+export async function pasteUrl(editor: EditingEditor): Promise<void> {
+  const url = linkTarget(await vscode.env.clipboard.readText());
+  if (url === null) return inform('copy a web address (https:, http: or mailto:) first.');
+  const plan = planLinks(editor.document.getText(), editor.selections, url);
+  if (plan.kind !== 'edit') return inform('a link cannot go here: not in a code block or front matter, nor over a “]” or a blank line.');
+  await apply(editor, plan.edits, plan.selections);
+}
+
+export async function formatTables(editor: EditingEditor): Promise<void> {
+  const plan = planTables(editor.document.getText(), editor.selections, editor.selections.map((selection) => selection.active));
+  if (plan === null) return inform('put the caret in a table first.');
+  if (plan.edits.length > 0) await apply(editor, plan.edits, plan.selections);
+}
+
+/**
+ * Put a block on lines of its own, at or below the caret's block. Two edits in
+ * one undo step: the first makes an empty line, because VS Code would otherwise
+ * give the snippet the indentation of the line it lands on.
+ */
+async function insertBlock(editor: EditingEditor, snippet: string, kind: Block['kind']): Promise<void> {
+  const plan = planBlock(editor.document.getText(), editor.selections[0].active, plainText(snippet), kind);
+  if (plan === null) return inform('it cannot be inserted here without changing the text around it.');
+  const eol = eolOf(editor);
+  const { room } = plan;
+  const made = await editor.edit((edit) => edit.replace(range(room), room.text.replaceAll('\n', eol)), { undoStopBefore: true, undoStopAfter: false });
+  if (!made) return inform(STALE);
+  const at = new vscode.Position(plan.line, 0);
+  await editor.insertSnippet(new vscode.SnippetString(snippet.replaceAll('\n', eol)), at, { undoStopBefore: false, undoStopAfter: true });
+  editor.revealRange(new vscode.Range(at, at));
+}
+
+export async function insertTable(editor: EditingEditor): Promise<void> {
+  const answer = await vscode.window.showInputBox({
+    title: 'Insert Table',
+    prompt: 'Columns × rows, not counting the header',
+    value: '3 x 2',
+    validateInput: (value) => (parseTableSize(value) === null ? 'Up to 20 columns and 100 rows, such as 3 x 2.' : null),
   });
-  if (!applied) inform('the document changed before the edit could be made.');
+  const size = answer === undefined ? null : parseTableSize(answer);
+  if (size !== null) await insertBlock(editor, tableSnippet(size.columns, size.rows), 'table');
+}
+
+export async function insertDiagram(editor: EditingEditor): Promise<void> {
+  const pick = await vscode.window.showQuickPick(DIAGRAMS, { title: 'Insert Diagram' });
+  if (pick !== undefined) await insertBlock(editor, pick.snippet, 'codeBlock');
+}
+
+export const insertNote = (editor: EditingEditor): Promise<void> => insertBlock(editor, NOTE_SNIPPET, 'note');
+
+export async function insertFootnote(editor: EditingEditor): Promise<void> {
+  // The end of a selection, never in place of it.
+  const plan = planFootnote(editor.document.getText(), editor.selections[0].end);
+  if (plan === null) return inform('a footnote cannot go here.');
+  if (!(await apply(editor, plan.edits))) return;
+  const caret = position(plan.caret);
+  editor.selections = [new vscode.Selection(caret, caret)];
+  editor.revealRange(new vscode.Range(caret, caret));
 }
 
 /** Continue or end the list at the caret. False when Enter should do what it always does. */
@@ -75,7 +147,7 @@ export async function continueList(editor: EditingEditor): Promise<boolean> {
   if (enter === null || enter.kind !== 'list') return false;
 
   const end = enter.location + enter.length;
-  const eol = editor.document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n';
+  const eol = eolOf(editor);
   const applied = await editor.edit((edit) => {
     edit.replace(range({ start: doc.placeAt(enter.location), end: doc.placeAt(end) }), enter.replacement.replaceAll('\n', eol));
   });
@@ -108,6 +180,12 @@ export function registerEditing(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     ...Object.entries(FORMATS).map(([id, format]) => register(id, (editor) => toggleFormatting(editor, format))),
     register('md.toggleTask', toggleTasks),
+    register('md.insertTable', insertTable),
+    register('md.formatTable', formatTables),
+    register('md.insertFootnote', insertFootnote),
+    register('md.insertNote', insertNote),
+    register('md.insertDiagram', insertDiagram),
+    register('md.pasteUrl', pasteUrl),
     vscode.commands.registerCommand('md.continueListOnEnter', onEnter),
   );
 }

@@ -217,6 +217,36 @@
         "category": "md"
       },
       {
+        "command": "md.insertTable",
+        "title": "Insert Table…",
+        "category": "md"
+      },
+      {
+        "command": "md.formatTable",
+        "title": "Format Table",
+        "category": "md"
+      },
+      {
+        "command": "md.insertFootnote",
+        "title": "Insert Footnote",
+        "category": "md"
+      },
+      {
+        "command": "md.insertNote",
+        "title": "Insert Private Note",
+        "category": "md"
+      },
+      {
+        "command": "md.insertDiagram",
+        "title": "Insert Diagram…",
+        "category": "md"
+      },
+      {
+        "command": "md.pasteUrl",
+        "title": "Paste URL as Link",
+        "category": "md"
+      },
+      {
         "command": "md.continueListOnEnter",
         "title": "Continue List on Enter",
         "category": "md"
@@ -387,6 +417,30 @@
         },
         {
           "command": "md.toggleTask",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.insertTable",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.formatTable",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.insertFootnote",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.insertNote",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.insertDiagram",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.pasteUrl",
           "when": "editorLangId == markdown"
         },
         {

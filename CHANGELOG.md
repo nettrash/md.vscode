@@ -36,6 +36,18 @@ it.
   default. The next bullet, number or empty box, as the md apps write it;
   Enter on an empty item ends the list, or steps a nested one out a
   level. (#16)
+- **Insert Table…** asks for a size and puts an empty table on lines of its
+  own; Tab goes from cell to cell. **Format Table** lines up the columns of
+  the table the caret is in, and changes nothing but the space around its
+  cells: a cell past the last column, an escaped pipe and the table's
+  indentation all stay. (#16)
+- **Insert Footnote**, **Insert Private Note** and **Insert Diagram…**. A
+  footnote's reference goes at the caret and its definition at the end of
+  the document, under a number nothing uses yet. Notes and diagrams go
+  below the paragraph the caret is in, never into it, and no command
+  replaces what is selected. (#16)
+- **Paste URL as Link** makes the selected text, in every selection, a link
+  to the copied address. (#16)
 
 None of these touches fenced code or front matter.
 
