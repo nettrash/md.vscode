@@ -84,6 +84,13 @@ code).
   differently. None of the helpers touches fenced code or
   front matter. The formatting commands have no keys of their own, because
   Ctrl+B / ⌘B is VS Code's side bar; bind them in Keyboard Shortcuts.
+- **A table of contents that can be brought up to date.** *Insert or Update
+  Table of Contents* lists the headings between `<!-- md-toc -->` and
+  `<!-- /md-toc -->`, and rewrites only what is between them. The headings
+  and anchors are the renderer's own, so a link always lands. `md.toc.maxLevel`
+  and `md.toc.style` set its depth and its bullets or numbers. In LaTeX the
+  entries come out as text that leads nowhere, because that export gives its
+  sections no labels.
 - **Math and diagrams.** TeX/LaTeX math (`$…$`, `$$…$$` and ` ```math `)
   with **chemistry** notation (`\ce{…}` / `\pu{…}`) through the bundled
   mhchem extension, plus **Mermaid** (` ```mermaid `), **Graphviz**

@@ -205,6 +205,15 @@ writing with the next bullet, number or empty box. Enter on an empty item
 ends the list, or steps a nested one out a level. Fenced code and front
 matter are left alone.
 
+### Table of contents
+
+**Insert or Update Table of Contents** writes a list of links to your
+headings. Run it again after editing and the list is brought up to date.
+It lives between two comments, `<!-- md-toc -->` and `<!-- /md-toc -->`,
+which never show on the page; keep them, and nothing outside them is
+touched. `md.toc.maxLevel` sets how deep it goes, `md.toc.style` makes it
+numbered. The links work in the preview and in HTML, PDF and EPUB exports.
+
 ### Syntax highlighting
 
 A fenced block that names its language reads with its keywords, comments
@@ -323,6 +332,7 @@ the context menus below.
 | **md: Insert Table…** / **Format Table** | A new table of the size you give, or the columns of the one you are in lined up | a Markdown editor is active |
 | **md: Insert Footnote** / **Private Note** / **Diagram…** | A footnote with the next free number, a note only you see, or a Mermaid, PlantUML, Graphviz or plot block | a Markdown editor is active |
 | **md: Paste URL as Link** | Makes the selected text a link to the copied address | a Markdown editor is active |
+| **md: Insert or Update Table of Contents** | A list of links to the headings, or the one already there brought up to date | a Markdown editor is active |
 | **md: Zoom In** / **Zoom Out** / **Reset Zoom** | Zoom the diagram in the diagram panel; Reset fits it to the panel again (Ctrl / ⌘ +, −, 0) | the diagram panel is the active editor |
 
 Mathematics is not on the SVG list, because KaTeX sets a formula as HTML
@@ -347,6 +357,8 @@ workspace or for one folder.
 | `md.export.pageSize` | `A4` | Page size for PDF export: `A4`, `A5`, `Letter`, `Legal`, `6x9`, `5x8`, `5.5x8.5` |
 | `md.statusBar.wordCount` | `true` | The document's words and characters in the status bar while a Markdown editor is active, counted as the md apps count them; the selection's too when there is one |
 | `md.editing.continueLists` | `false` | Continue a bullet, numbered or task list on Enter; on an empty item, end it |
+| `md.toc.maxLevel` | `3` | The deepest heading level a table of contents lists, 1 to 6 |
+| `md.toc.style` | `bulleted` | Table of contents as a list that is `bulleted` or `ordered` |
 | `md.lint.dialect` | `true` | Point out, at Information level, where md's Markdown differs from GitHub's |
 | `md.lint.rules` | *(all on)* | Which of the five differences are reported: `rawHtml`, `referenceLink`, `indentedCode`, `tableAfterParagraph`, `footnote` |
 

@@ -247,6 +247,11 @@
         "category": "md"
       },
       {
+        "command": "md.updateToc",
+        "title": "Insert or Update Table of Contents",
+        "category": "md"
+      },
+      {
         "command": "md.continueListOnEnter",
         "title": "Continue List on Enter",
         "category": "md"
@@ -444,6 +449,10 @@
           "when": "editorLangId == markdown"
         },
         {
+          "command": "md.updateToc",
+          "when": "editorLangId == markdown"
+        },
+        {
           "command": "md.continueListOnEnter",
           "when": "false"
         },
@@ -617,6 +626,24 @@
           "default": false,
           "markdownDescription": "Continue a bullet, numbered or task list when Enter is pressed in one, as the md apps do. Enter on an empty item ends the list, and on an empty nested one steps out a level. Fenced code and front matter are left alone. While this is off, md does not touch the Enter key.",
           "scope": "window"
+        },
+        "md.toc.maxLevel": {
+          "type": "integer",
+          "default": 3,
+          "minimum": 1,
+          "maximum": 6,
+          "description": "The deepest heading level that Insert or Update Table of Contents lists: 1 for # headings only, 6 for all of them.",
+          "scope": "resource"
+        },
+        "md.toc.style": {
+          "type": "string",
+          "enum": [
+            "bulleted",
+            "ordered"
+          ],
+          "default": "bulleted",
+          "description": "Whether Insert or Update Table of Contents writes a bulleted or a numbered list.",
+          "scope": "resource"
         },
         "md.lint.dialect": {
           "type": "boolean",
