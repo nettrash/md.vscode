@@ -48,6 +48,13 @@ it.
   replaces what is selected. (#16)
 - **Paste URL as Link** makes the selected text, in every selection, a link
   to the copied address. (#16)
+- **Insert or Update Table of Contents.** A list of links to the document's
+  headings, below the paragraph the caret is in, between `<!-- md-toc -->`
+  and `<!-- /md-toc -->`. Run it again and the list between the markers is
+  brought up to date; nothing outside them changes. The links are the
+  anchors md gives the headings, repeated and non-English ones included.
+  `md.toc.maxLevel` (3) sets how deep it goes and `md.toc.style` makes it
+  numbered. (#17)
 
 None of these touches fenced code or front matter.
 

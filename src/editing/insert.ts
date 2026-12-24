@@ -19,6 +19,9 @@ import { LfText, type Place, type Replacement } from './plan';
 export interface BlockPlan {
   /** Makes room: afterwards line `line` is empty and the block goes there. */
   readonly room: Replacement;
+  /** The two halves of that room: the line breaks before the block and after it. */
+  readonly above: string;
+  readonly below: string;
   readonly line: number;
 }
 
@@ -29,7 +32,8 @@ export function plainText(snippet: string): string {
 
 const isBlank = (line: string | undefined): boolean => line === undefined || line.trim() === '';
 
-export function planBlock(source: string, caret: Place, block: string, kind: Block['kind']): BlockPlan | null {
+/** `offset` is how far into `block` the part md reads begins, past any plain comment. */
+export function planBlock(source: string, caret: Place, block: string, kind: Block['kind'], offset = 0): BlockPlan | null {
   if (codeLines(source).has(caret.line)) return null;
   const { lines } = new LfText(source);
   const before = parseWithLines(source);
@@ -45,13 +49,13 @@ export function planBlock(source: string, caret: Place, block: string, kind: Blo
   const line = at + above.length;
 
   const after = parseWithLines([...lines.slice(0, at), (onBlank ? '' : lines[at]) + above + block + below, ...lines.slice(at + 1)].join('\n'));
-  const index = after.findIndex((placed) => placed.line === line);
+  const index = after.findIndex((placed) => placed.line === line + offset);
   if (index < 0 || after[index].block.kind !== kind) return null;
   const others = after.filter((_, k) => k !== index).map((placed) => placed.block);
   if (JSON.stringify(others) !== JSON.stringify(before.map((placed) => placed.block))) return null;
 
   const end = { line: at, character: lines[at].length };
-  return { room: { start: onBlank ? { line: at, character: 0 } : end, end, text: above + below }, line };
+  return { room: { start: onBlank ? { line: at, character: 0 } : end, end, text: above + below }, above, below, line };
 }
 
 /** The lowest number no footnote in the document uses, cited or defined. */

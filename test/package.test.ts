@@ -373,6 +373,7 @@ describe('contributes.menus — where the commands are offered', () => {
       { command: 'md.insertNote', when: 'editorLangId == markdown' },
       { command: 'md.insertDiagram', when: 'editorLangId == markdown' },
       { command: 'md.pasteUrl', when: 'editorLangId == markdown' },
+      { command: 'md.updateToc', when: 'editorLangId == markdown' },
       // Only the Enter key runs this one.
       { command: 'md.continueListOnEnter', when: 'false' },
       { command: 'md.zoomIn', when: PANEL },

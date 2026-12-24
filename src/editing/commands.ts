@@ -21,6 +21,7 @@ import { DIAGRAMS, NOTE_SNIPPET, plainText, planBlock, planFootnote } from './in
 import { LfText, linkTarget, planFormat, planLinks, planTasks, type Place, type Replacement, type Span } from './plan';
 import { smartEnter } from './smartEnter';
 import { parseTableSize, planTables, tableSnippet } from './tables';
+import { planToc, type TocOptions } from './toc';
 
 /** As much of a `TextEditor` as the helpers drive. */
 export type EditingEditor = Pick<vscode.TextEditor, 'document' | 'selections' | 'edit' | 'insertSnippet' | 'revealRange'>;
@@ -137,6 +138,36 @@ export async function insertFootnote(editor: EditingEditor): Promise<void> {
   editor.revealRange(new vscode.Range(caret, caret));
 }
 
+function tocOptions(editor: EditingEditor): TocOptions {
+  const config = vscode.workspace.getConfiguration('md', editor.document.uri);
+  const level = config.get<unknown>('toc.maxLevel');
+  return {
+    maxLevel: typeof level === 'number' && level >= 1 && level <= 6 ? Math.floor(level) : 3,
+    style: config.get<unknown>('toc.style') === 'ordered' ? 'ordered' : 'bulleted',
+  };
+}
+
+export async function updateToc(editor: EditingEditor): Promise<void> {
+  const options = tocOptions(editor);
+  const caret = editor.selections[0].active;
+  const plan = planToc(editor.document.getText(), caret, options);
+  switch (plan.kind) {
+    case 'empty':
+      return inform(`this document has no headings to list, down to level ${options.maxLevel} (md.toc.maxLevel).`);
+    case 'unpaired':
+      return inform('a <!-- md-toc --> marker is missing its <!-- /md-toc -->, or the other way round. Nothing was changed.');
+    case 'refused':
+      return inform('it cannot be inserted here without changing the text around it.');
+    case 'insert':
+      // The caret stays where the author left it.
+      await apply(editor, plan.edits, [{ start: caret, end: caret }]);
+      return;
+    case 'update':
+      if (plan.edits.length === 0) return inform('the table of contents is up to date.');
+      await apply(editor, plan.edits);
+  }
+}
+
 /** Continue or end the list at the caret. False when Enter should do what it always does. */
 export async function continueList(editor: EditingEditor): Promise<boolean> {
   if (editor.selections.length !== 1) return false;
@@ -186,6 +217,7 @@ export function registerEditing(context: vscode.ExtensionContext): void {
     register('md.insertNote', insertNote),
     register('md.insertDiagram', insertDiagram),
     register('md.pasteUrl', pasteUrl),
+    register('md.updateToc', updateToc),
     vscode.commands.registerCommand('md.continueListOnEnter', onEnter),
   );
 }
