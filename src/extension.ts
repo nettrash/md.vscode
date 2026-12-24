@@ -45,6 +45,7 @@ import { affectsPreview, readConfig } from './preview/config';
 import { disposeDiagramPreviews, registerDiagramPreviews } from './preview/diagramPreview';
 import { registerEditing } from './editing/commands';
 import { registerGoTo } from './navigate/goTo';
+import { registerStatistics } from './status/commands';
 import { registerWordCount } from './status/wordCount';
 import { extendMarkdownIt } from './preview/markdownItHook';
 
@@ -76,6 +77,9 @@ export function activate(context: vscode.ExtensionContext): MdApi {
 
   // The word and character count in the status bar — the apps' footer.
   registerWordCount(context);
+
+  // Document Statistics and Workspace Statistics: counted when asked, not here.
+  registerStatistics(context);
 
   // Go to Heading… and Go to Note… — the apps' Contents and Notes menus.
   registerGoTo(context);

@@ -330,6 +330,8 @@ the context menus below.
 | **md: Export Diagram as SVG…** | One Mermaid, Graphviz or PlantUML diagram, or one chart, as a vector file | a Markdown, PlantUML, Graphviz or Mermaid editor is active, or one diagram file is selected |
 | **md: Preview Diagram** | Opens the diagram panel beside a diagram file | a PlantUML, Graphviz or Mermaid editor is active, or one diagram file is selected |
 | **md: Go to Heading…** / **Go to Note…** | Jump to a heading, or to one of the document's private notes, from a list that follows as you move through it | a Markdown editor is active |
+| **md: Document Statistics** | Words, reading time, headings, tasks, links and the rest, for the document and the selection | a Markdown editor is active |
+| **md: Workspace Statistics** | The same totals for every Markdown file in the open folder; can be cancelled | a folder is open |
 | **md: Toggle Bold** / **Italic** / **Strikethrough** / **Inline Code** | Put the format on the selected text, or take it off | a Markdown editor is active |
 | **md: Toggle Task Checkbox** | Tick or clear the tasks on the selected lines | a Markdown editor is active |
 | **md: Insert Table…** / **Format Table** | A new table of the size you give, or the columns of the one you are in lined up | a Markdown editor is active |

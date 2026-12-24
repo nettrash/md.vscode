@@ -91,6 +91,10 @@ code).
   and `md.toc.style` set its depth and its bullets or numbers. In LaTeX the
   entries come out as text that leads nowhere, because that export gives its
   sections no labels.
+- **Statistics.** *Document Statistics* lists what a document holds, from
+  words and reading time to headings, tasks and links, and tells the words
+  a reader sees from the front matter and private notes they do not.
+  *Workspace Statistics* does the same for a whole folder, only when asked.
 - **Math and diagrams.** TeX/LaTeX math (`$…$`, `$$…$$` and ` ```math `)
   with **chemistry** notation (`\ce{…}` / `\pu{…}`) through the bundled
   mhchem extension, plus **Mermaid** (` ```mermaid `), **Graphviz**

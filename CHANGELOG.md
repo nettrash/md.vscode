@@ -63,8 +63,15 @@ it.
   and why. Images on the web stay links; nothing is downloaded. An image
   used twice is written twice. Off by default, and the export is then
   exactly what it was. (#22)
+- **Document Statistics.** A list of what the document holds: words,
+  characters and reading time as the status bar has them, the words a
+  reader sees on the page, the selection's share, and the headings,
+  paragraphs, tables, code blocks, diagrams, links, images, footnotes,
+  private notes and tasks. **Workspace Statistics** adds up every Markdown
+  file in the folder, when you ask and not before, and can be
+  cancelled. (#21)
 
-None of these touches fenced code or front matter.
+None of the editing commands touches fenced code or front matter.
 
 ## [1.6.0] — 2026-10-11
 
