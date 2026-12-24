@@ -40,6 +40,7 @@ import { setRichRoot } from './engines/paths';
 //  is why it has a `dispose` of its own beside the subscriptions.
 //
 import { disposeDialectLint, registerDialectLint } from './lint/diagnostics';
+import { registerRenderingDiagnostics } from './lint/renderingDiagnostics';
 import { richDirectory } from './preview/assets';
 import { affectsPreview, readConfig } from './preview/config';
 import { disposeDiagramPreviews, registerDiagramPreviews } from './preview/diagramPreview';
@@ -74,6 +75,9 @@ export function activate(context: vscode.ExtensionContext): MdApi {
   // thing VS Code cannot dispose for us is a debounce timer still counting
   // down, hence `disposeDialectLint` in `deactivate` below.
   registerDialectLint(context);
+
+  // Warnings for the formulas, Graphviz diagrams and plots md cannot draw.
+  registerRenderingDiagnostics(context);
 
   // The word and character count in the status bar — the apps' footer.
   registerWordCount(context);

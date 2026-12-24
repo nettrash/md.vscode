@@ -81,6 +81,10 @@ interface VizInstance {
       graphAttributes: { bgcolor: string };
     },
   ): string;
+  render(
+    source: string,
+    options: { format: 'svg'; engine: string; graphAttributes: { bgcolor: string } },
+  ): { status: 'success' | 'failure'; errors: { level?: string; message: string }[] };
 }
 
 interface VizNamespace {
@@ -240,4 +244,41 @@ function inlineSVG(document: string): string | null {
   const end = document.lastIndexOf('</svg>');
   if (end < 0) return null;
   return document.slice(start, end + '</svg>'.length);
+}
+
+/** What Graphviz has against a diagram, and the line of it, from 0, when it says. */
+export interface GraphvizFault {
+  readonly message: string;
+  readonly line: number | null;
+}
+
+const faults = new MemoCache(GRAPHVIZ_CACHE_ENTRIES);
+
+/**
+ * Why Graphviz cannot draw `source`, or null when it can — or is not warm yet.
+ *
+ * For the editor's warnings, VS Code only. A diagram drawn with a complaint, an
+ * unknown shape for one, is drawn, and nothing is said about it.
+ */
+export function graphvizFault(source: string, engine: string): GraphvizFault | null {
+  const viz = instance;
+  if (viz === null) return null;
+  const answer = faults.memo([source, engine], () => {
+    let message: string;
+    try {
+      const result = viz.render(source, { format: 'svg', engine, graphAttributes: { bgcolor: 'transparent' } });
+      if (result.status === 'success') return null;
+      message = result.errors[0]?.message ?? 'there is no complete graph here';
+    } catch (error) {
+      message = error instanceof Error ? error.message : String(error);
+    }
+    const line = /^syntax error in line (\d+)/.exec(message);
+    return JSON.stringify({
+      // The rest of a long one is the diagram's own text again. The line is
+      // the fence's, not the document's, and the underline already shows it.
+      message: message.split('\n')[0].replace(/^syntax error in line \d+/, 'syntax error'),
+      line: line === null ? null : Number(line[1]) - 1,
+    } satisfies GraphvizFault);
+  });
+  return answer === null ? null : (JSON.parse(answer) as GraphvizFault);
 }

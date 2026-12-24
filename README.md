@@ -95,6 +95,10 @@ code).
   words and reading time to headings, tasks and links, and tells the words
   a reader sees from the front matter and private notes they do not.
   *Workspace Statistics* does the same for a whole folder, only when asked.
+- **Mistakes, where you made them.** A formula, Graphviz diagram or plot
+  that cannot be drawn is underlined in the editor, with the engine's own
+  reason in the Problems pane. `md.lint.rendering` turns that off. Mermaid
+  and PlantUML are not checked.
 - **Math and diagrams.** TeX/LaTeX math (`$…$`, `$$…$$` and ` ```math `)
   with **chemistry** notation (`\ce{…}` / `\pu{…}`) through the bundled
   mhchem extension, plus **Mermaid** (` ```mermaid `), **Graphviz**
