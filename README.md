@@ -74,8 +74,9 @@ code).
   changing one here would make four documents out of one.
 - **Editing helpers.** *Toggle Bold*, *Italic*, *Strikethrough*, *Inline
   Code* and *Task Checkbox* in the Command Palette, over every selection at
-  once. With `md.editing.continueLists` on (it is off by default), Enter
-  continues a bullet, numbered or task list and ends it on an empty item.
+  once. Enter continues a bullet, numbered or task list and ends it on an
+  empty item, unless `md.editing.continueLists` is off; Markdown All in One,
+  where it is installed, keeps that job.
   The rules are the apps', pinned by the vector files every md edition
   shares (`test/fixtures/family/`). *Insert Table…*, *Format Table*,
   *Insert Footnote*, *Insert Private Note*, *Insert Diagram…* and *Paste URL
@@ -172,7 +173,7 @@ code).
   to Graphviz, and Graphviz is the WebAssembly the preview's policy
   forbids. So in the **preview**, sequence diagrams, the modern activity
   syntax (`start` / `if` / `stop`), mind maps, Gantt charts, WBS, JSON,
-  YAML, salt wireframes and timing diagrams all draw; class, state,
+  YAML and timing diagrams all draw; class, state,
   component, object, use-case, deployment and ER diagrams — and the
   legacy `(*) -->` activity syntax — show their source instead, after a
   pause. Everywhere else in this extension they draw normally: the
@@ -199,11 +200,11 @@ code).
   as well, for hosts where the Apple face does not exist.
 - **Export.** *Export as HTML…* writes one self-contained `.html` file
   that opens anywhere with nothing beside it — diagrams as drawings,
-  formulas as selectable text — where "self-contained" means engines and
-  fonts, not assets: an image you linked yourself travels as the link you
-  wrote, unless `md.export.embedLocalImages` is on, which puts the images
-  from the document's own folder into the file. *Export as PDF…* prints the same page at A4, A5, US Letter or
-  Legal, or a print-on-demand trim size (6 × 9″, 5 × 8″, 5.5 × 8.5″).
+  formulas as selectable text — with the images from the document's own
+  folder inside it. An image on the web or outside that folder travels as
+  the link you wrote, and so does every image with
+  `md.export.embedLocalImages` off, which makes the file the apps' own byte
+  for byte. *Export as PDF…* prints the same page at A4, A5, US Letter or Legal, or a print-on-demand trim size (6 × 9″, 5 × 8″, 5.5 × 8.5″).
   *Export as EPUB…* makes an e-book whose contents are the document's own
   headings, with an identifier derived from the title so re-exporting
   updates the reader's copy instead of stacking up beside it — the same
@@ -341,9 +342,7 @@ Publishing goes to **two** registries from one built file —
 `ovsx publish --packagePath` over the `.vsix` the packaging step
 produced, never the bare verbs. The second registry is
 [Open VSX](https://open-vsx.org), which is what Cursor, Windsurf,
-VSCodium, Gitpod and Theia install from. The `nettrash` namespace there
-was claimed on 2026-09-23 and is still empty; what is left is the two
-repository secrets and a tagged release. `marketplace/README.md` has the
+VSCodium, Gitpod and Theia install from. `marketplace/README.md` has the
 detail. The `publish` job in CI runs
 only on a `v*.*.*` tag and only once **both** `VSCE_PAT` and `OVSX_PAT`
 exist, so until then a tag builds, tests and packages and publishes

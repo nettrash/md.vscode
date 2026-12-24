@@ -45,8 +45,10 @@ extension reads the document you are previewing and writes only the file
 or bundle you name when you ask for an export. A TextBundle or TextPack
 export also reads the images your document refers to by a relative path,
 from the document's own folder only, and copies them into what it
-writes. An HTML export does the same if you switch on
-`md.export.embedLocalImages`, which is off unless you do. It also works in a folder you have
+writes. An HTML export puts the same images inside the page it writes,
+as they are: a photo keeps any details stored in it, such as where it was
+taken. Switching `md.export.embedLocalImages` off stops that. The extension
+also works in a folder you have
 not trusted (Restricted Mode) and in a virtual workspace such as GitHub
 Repositories, because nothing in it runs anything the folder supplies: it
 draws the text VS Code hands it with engines carried inside the
@@ -64,6 +66,11 @@ nothing is sent anywhere — there is no service behind it, and no network
 call is made for it at all. Switching the setting off stops the reading;
 leaving it on sends nothing either way.
 
+The same document is read a second time to find formulas, diagrams and plots that
+cannot be drawn (`md.lint.rendering`), with the engines carried inside the
+extension and under the same terms: in memory, on your machine, and nothing
+is sent.
+
 **Workspace Statistics** reads every Markdown file in the folder you have
 open, when you run it and at no other time. It adds up the numbers in
 memory, shows them, and keeps nothing.
@@ -72,11 +79,6 @@ The clipboard is read in one place: **Paste URL as Link**, when you run it,
 reads the copied text to see whether it is a web address. If it is, it
 becomes the link's address in your document; if not, it is dropped. The
 address is not opened or checked, and nothing is kept.
-
-It is read a second time to find formulas, diagrams and plots that
-cannot be drawn (`md.lint.rendering`), with the engines carried inside the
-extension and under the same terms: in memory, on your machine, and nothing
-is sent.
 
 The extension's own settings are ordinary VS Code settings, written by
 the editor into your user or workspace `settings.json` and readable by

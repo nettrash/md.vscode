@@ -80,12 +80,12 @@ must be corrected in the same commit that replaces them — a caption
 promising a chart over a picture without one is the failure mode this
 paragraph exists to prevent.
 
-| Source | Marketplace field | Limit | Current (1.6.1) |
+| Source | Marketplace field | Limit | Current (1.7.0) |
 | --- | --- | --- | --- |
 | `package.json` `publisher` + `name` | Unique identifier | lowercase, no spaces | `nettrash.md-vscode` |
 | `package.json` `displayName` | Extension name | not published | `md` (2) |
 | `package.json` `description` | One-line description under the name | not published | 203 |
-| `package.json` `version` | Version | must be `major.minor.patch` | `1.6.1` |
+| `package.json` `version` | Version | must be `major.minor.patch` | `1.7.0` |
 | `package.json` `categories` | Categories | fixed vocabulary | 3 |
 | `package.json` `keywords` | Tags, used by search | not published | 14 |
 | `package.json` `galleryBanner` | Banner behind the name | — | `#2B221C`, dark |
@@ -125,16 +125,9 @@ reads a different registry, [open-vsx.org](https://open-vsx.org), run by
 the Eclipse Foundation. The same `.vsix` goes to both; nothing is built
 twice and nothing about the extension changes.
 
-**The namespace is claimed; nothing is published there yet.** nettrash
-created the Eclipse account, signed the publisher agreement, generated a
-token and claimed `nettrash` on 2026-09-23 — confirmed live:
-`https://open-vsx.org/api/nettrash` answers
-`{"extensions":{},"name":"nettrash","verified":false}`, so the namespace
-exists, holds no extension, and is not yet ownership-verified (a separate
-Eclipse request). `open-vsx.org/extension/nettrash/md-vscode` still
-returns 404. Claiming it early was the point: a namespace nobody has
-claimed is a namespace anybody can claim, and Open VSX has had malware
-uploaded to it under borrowed names.
+**md is published there**, under the `nettrash` namespace claimed on
+2026-09-23; `https://open-vsx.org/api/nettrash/md-vscode` lists the
+versions it holds.
 
 ### What is already done, here in the repository
 

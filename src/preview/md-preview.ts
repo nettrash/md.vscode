@@ -55,7 +55,7 @@
 //      exhausts its 20 s and `renderPlantUml` restores the source text, exactly
 //      as a failed diagram does in the apps. The kinds PlantUML lays out itself
 //      — sequence, the modern `start` / `if` / `stop` activity syntax, mindmap,
-//      gantt, json, yaml, wbs, salt, timing — draw in about 200 ms and never
+//      gantt, json, yaml, wbs, timing — draw in about 200 ms and never
 //      touch `Viz`. All of it measured in `test/plantuml-csp.test.ts`, which
 //      also pins the two fixes that do NOT work: `!pragma layout smetana` (and
 //      three other spellings) still takes the Viz path, and loading

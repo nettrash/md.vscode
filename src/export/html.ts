@@ -24,9 +24,9 @@
 //  is stripped. The author's own images are a different matter: the renderer
 //  emits `<img src="photo.png">` unchanged, so a local relative image stays
 //  relative and breaks in the exported file. That is a known, accepted gap
-//  shared with the preview on all three platforms — closing it here by default
-//  would be a parity break, not a bug fix. `md.export.embedLocalImages` closes
-//  it for an author who asks, as a separate pass after this one: see
+//  shared with the preview on all three platforms — closing it in here
+//  would be a parity break, not a bug fix. `md.export.embedLocalImages`, on
+//  unless switched off, closes it as a separate pass after this one: see
 //  `embed-images.ts`.
 //
 
