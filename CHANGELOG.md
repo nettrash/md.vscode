@@ -22,6 +22,23 @@ missing between the two, because the number is the family's rather than
 this extension's own count, and this extension has simply stepped into
 it.
 
+## [Unreleased]
+
+### Added
+
+- **Formatting commands.** *Toggle Bold*, *Italic*, *Strikethrough* and
+  *Inline Code*, over every selection at once. They follow the md apps'
+  own rules, from the same shared vectors, so italic on bold text makes it
+  bold italic, and a second call takes off what the first put on. (#16)
+- **Toggle Task Checkbox** ticks or clears the tasks on the selected
+  lines. (#16)
+- **Lists that continue on Enter**, with `md.editing.continueLists`, off by
+  default. The next bullet, number or empty box, as the md apps write it;
+  Enter on an empty item ends the list, or steps a nested one out a
+  level. (#16)
+
+None of these touches fenced code or front matter.
+
 ## [1.6.0] — 2026-10-11
 
 ### Added

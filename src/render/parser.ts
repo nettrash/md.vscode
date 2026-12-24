@@ -995,6 +995,54 @@ export function notes(source: string): NoteEntry[] {
 }
 
 /**
+ * The 0-based lines that are fenced code, fence lines included, or front
+ * matter — where the editing commands leave the source alone.
+ *
+ * The same walk as `notes`, so a fence inside a comment opens nothing. A quote
+ * is walked again without its markers, as `parse` does, so a fence inside one
+ * counts too.
+ *
+ * VS Code only; the apps have no equivalent.
+ */
+export function codeLines(source: string, quoteDepth = 0): Set<number> {
+  const lines = normalizedLines(source);
+  const code = new Set<number>();
+  let fence: FenceMarker | null = null;
+  let i = quoteDepth === 0 ? (parseFrontMatter(lines)?.next ?? 0) : 0;
+  for (let k = 0; k < i; k++) code.add(k);
+
+  while (i < lines.length) {
+    const line = lines[i];
+    if (fence !== null) {
+      code.add(i);
+      if (fence.closes(line)) fence = null;
+      i++;
+      continue;
+    }
+    fence = FenceMarker.from(line);
+    if (fence !== null) {
+      code.add(i);
+      i++;
+      continue;
+    }
+    if (isCommentStart(line)) {
+      while (i < lines.length && !scalarContains(lines[i], '-->')) i++;
+      i++;
+      continue;
+    }
+    if (quoteDepth < QUOTE_DEPTH_LIMIT && isQuote(line)) {
+      const start = i;
+      while (i < lines.length && isQuote(lines[i])) i++;
+      const quoted = lines.slice(start, i).map(stripQuoteMarker).join('\n');
+      for (const inner of codeLines(quoted, quoteDepth + 1)) code.add(start + inner);
+      continue;
+    }
+    i++;
+  }
+  return code;
+}
+
+/**
  * Which code points survive into an anchor slug.
  *
  * The Swift asks four Unicode properties: `isAlphabetic`, `numericType !=

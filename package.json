@@ -192,6 +192,36 @@
         "category": "md"
       },
       {
+        "command": "md.toggleBold",
+        "title": "Toggle Bold",
+        "category": "md"
+      },
+      {
+        "command": "md.toggleItalic",
+        "title": "Toggle Italic",
+        "category": "md"
+      },
+      {
+        "command": "md.toggleStrikethrough",
+        "title": "Toggle Strikethrough",
+        "category": "md"
+      },
+      {
+        "command": "md.toggleInlineCode",
+        "title": "Toggle Inline Code",
+        "category": "md"
+      },
+      {
+        "command": "md.toggleTask",
+        "title": "Toggle Task Checkbox",
+        "category": "md"
+      },
+      {
+        "command": "md.continueListOnEnter",
+        "title": "Continue List on Enter",
+        "category": "md"
+      },
+      {
         "command": "md.zoomIn",
         "title": "Zoom In",
         "category": "md",
@@ -340,6 +370,30 @@
           "when": "editorLangId == markdown"
         },
         {
+          "command": "md.toggleBold",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.toggleItalic",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.toggleStrikethrough",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.toggleInlineCode",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.toggleTask",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.continueListOnEnter",
+          "when": "false"
+        },
+        {
           "command": "md.zoomIn",
           "when": "activeWebviewPanelId == 'md.diagramPreview'"
         },
@@ -376,6 +430,11 @@
       ]
     },
     "keybindings": [
+      {
+        "command": "md.continueListOnEnter",
+        "key": "enter",
+        "when": "config.md.editing.continueLists && editorTextFocus && editorLangId == markdown && !editorReadonly && !editorHasMultipleSelections && !suggestWidgetVisible && vim.mode != 'Normal' && vim.mode != 'Visual' && vim.mode != 'VisualLine' && vim.mode != 'VisualBlock'"
+      },
       {
         "command": "md.zoomIn",
         "key": "ctrl+=",
@@ -498,6 +557,12 @@
           "default": true,
           "markdownDescription": "Show the document's words and characters in the status bar while a Markdown editor is active — counted as the md apps count them, and the selection's too when there is one.",
           "scope": "resource"
+        },
+        "md.editing.continueLists": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Continue a bullet, numbered or task list when Enter is pressed in one, as the md apps do. Enter on an empty item ends the list, and on an empty nested one steps out a level. Fenced code and front matter are left alone. While this is off, md does not touch the Enter key.",
+          "scope": "window"
         },
         "md.lint.dialect": {
           "type": "boolean",
