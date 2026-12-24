@@ -1042,6 +1042,43 @@ export function codeLines(source: string, quoteDepth = 0): Set<number> {
   return code;
 }
 
+/** One line of a block: its text without any quote markers, and where that text is in the source. */
+export interface SourceLine {
+  readonly text: string;
+  readonly line: number;
+  readonly column: number;
+}
+
+/**
+ * Every block of `parse` but the quotes, whose own blocks stand in their place,
+ * each with its source lines — up to the next block, so blank lines and plain
+ * comments after it are among them.
+ *
+ * VS Code only; the apps have no equivalent.
+ */
+export function placedLeaves(source: string, quoteDepth = 0): { block: Block; lines: SourceLine[] }[] {
+  const lines = normalizedLines(source);
+  const placed = scan(source, quoteDepth);
+  return placed.flatMap(({ block, line: start }, k) => {
+    if (block.kind !== 'quote' || quoteDepth >= QUOTE_DEPTH_LIMIT) {
+      const end = placed[k + 1]?.line ?? lines.length;
+      return [{ block, lines: lines.slice(start, end).map((text, n) => ({ text, line: start + n, column: 0 })) }];
+    }
+    let end = start;
+    while (end < lines.length && isQuote(lines[end])) end++;
+    const inner = lines.slice(start, end).map(stripQuoteMarker);
+    // A marker comes off the front of a line, so what is gone is the column.
+    return placedLeaves(inner.join('\n'), quoteDepth + 1).map((leaf) => ({
+      block: leaf.block,
+      lines: leaf.lines.map(({ text, line, column }) => ({
+        text,
+        line: start + line,
+        column: column + lines[start + line].length - inner[line].length,
+      })),
+    }));
+  });
+}
+
 /**
  * The table that line `line` belongs to, as its first and last source lines and
  * the number of quotes around it, or `null` when `parse` draws no table there.

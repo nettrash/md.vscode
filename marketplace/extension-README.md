@@ -365,6 +365,7 @@ workspace or for one folder.
 | `md.editing.continueLists` | `false` | Continue a bullet, numbered or task list on Enter; on an empty item, end it |
 | `md.toc.maxLevel` | `3` | The deepest heading level a table of contents lists, 1 to 6 |
 | `md.toc.style` | `bulleted` | Table of contents as a list that is `bulleted` or `ordered` |
+| `md.lint.rendering` | `true` | Warn about formulas, Graphviz diagrams and plots that cannot be drawn, with the reason |
 | `md.lint.dialect` | `true` | Point out, at Information level, where md's Markdown differs from GitHub's |
 | `md.lint.rules` | *(all on)* | Which of the five differences are reported: `rawHtml`, `referenceLink`, `indentedCode`, `tableAfterParagraph`, `footnote` |
 

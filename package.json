@@ -669,6 +669,12 @@
           "description": "Whether Insert or Update Table of Contents writes a bulleted or a numbered list.",
           "scope": "resource"
         },
+        "md.lint.rendering": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn, in the Problems pane and with an underline, about formulas, Graphviz diagrams and plots that cannot be drawn, and say why. An engine that is switched off is not checked.",
+          "scope": "resource"
+        },
         "md.lint.dialect": {
           "type": "boolean",
           "default": true,

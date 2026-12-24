@@ -71,6 +71,13 @@ it.
   file in the folder, when you ask and not before, and can be
   cancelled. (#21)
 
+- **Warnings for formulas and diagrams that cannot be drawn.** A mistake
+  in a formula, chemistry included, a Graphviz diagram or a plot is
+  underlined and listed in the Problems pane with the engine's own reason,
+  shortly after you stop typing, and goes when it is fixed. An engine that
+  is switched off is not checked, and `md.lint.rendering` turns the
+  warnings off. Mermaid and PlantUML are not checked yet. (#18)
+
 None of the editing commands touches fenced code or front matter.
 
 ## [1.6.0] — 2026-10-11
