@@ -45,7 +45,8 @@ extension reads the document you are previewing and writes only the file
 or bundle you name when you ask for an export. A TextBundle or TextPack
 export also reads the images your document refers to by a relative path,
 from the document's own folder only, and copies them into what it
-writes. It also works in a folder you have
+writes. An HTML export does the same if you switch on
+`md.export.embedLocalImages`, which is off unless you do. It also works in a folder you have
 not trusted (Restricted Mode) and in a virtual workspace such as GitHub
 Repositories, because nothing in it runs anything the folder supplies: it
 draws the text VS Code hands it with engines carried inside the
@@ -75,7 +76,8 @@ you at any time. They are, in full: which palette the preview draws in
 `md.preview.codeFont`), whether each engine is enabled
 (`md.math.enabled`, `md.diagrams.mermaid`, `md.diagrams.graphviz`,
 `md.diagrams.plantuml`, `md.diagrams.plot`, `md.highlight.enabled`), the
-page size used for PDF export (`md.export.pageSize`), whether the
+page size used for PDF export (`md.export.pageSize`), whether an HTML
+export carries your local images (`md.export.embedLocalImages`), whether the
 Markdown-dialect lint runs and which of its rules (`md.lint.dialect`,
 `md.lint.rules`), whether the status bar shows the word count
 (`md.statusBar.wordCount`), whether Enter continues a list

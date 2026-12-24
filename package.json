@@ -600,6 +600,12 @@
           "description": "Syntax-highlight fenced code blocks that name a language.",
           "scope": "resource"
         },
+        "md.export.embedLocalImages": {
+          "type": "boolean",
+          "default": false,
+          "description": "Export as HTML puts the document's local images inside the file, so it can be sent on its own. Only images in the document's own folder and below are read, up to 20 MB each and 50 MB in all; images on the web stay links.",
+          "scope": "resource"
+        },
         "md.export.pageSize": {
           "type": "string",
           "enum": [

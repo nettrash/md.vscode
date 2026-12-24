@@ -27,19 +27,35 @@ export function isInside(folder: string, candidate: string, paths: typeof path =
   return relative.split(paths.sep)[0] !== '..';
 }
 
-/** The bytes of `relativePath` beside `documentPath`, or null when it is missing, a folder, or outside. */
-export async function readLocalAsset(relativePath: string, documentPath: string | null): Promise<Uint8Array | null> {
-  if (documentPath === null || path.isAbsolute(relativePath)) return null;
+/** An image beside the document, or why there is none. */
+export type AssetRead =
+  | { readonly kind: 'read'; readonly data: Uint8Array }
+  | { readonly kind: 'missing' | 'outside' | 'unsaved' }
+  /** Not read at all: its size alone ruled it out. */
+  | { readonly kind: 'too-large'; readonly size: number };
+
+/** `relativePath` beside `documentPath`, unless it is missing, a folder, outside, or over `maxBytes`. */
+export async function readLocalAssetWithin(relativePath: string, documentPath: string, maxBytes: number): Promise<AssetRead> {
+  if (path.isAbsolute(relativePath)) return { kind: 'outside' };
   const folder = path.dirname(documentPath);
   const candidate = path.resolve(folder, relativePath);
-  if (!isInside(folder, candidate)) return null;
+  if (!isInside(folder, candidate)) return { kind: 'outside' };
   try {
     const realFolder = await fs.promises.realpath(folder);
     const realCandidate = await fs.promises.realpath(candidate);
-    if (!isInside(realFolder, realCandidate)) return null;
-    if (!(await fs.promises.stat(realCandidate)).isFile()) return null;
-    return new Uint8Array(await fs.promises.readFile(realCandidate));
+    if (!isInside(realFolder, realCandidate)) return { kind: 'outside' };
+    const stat = await fs.promises.stat(realCandidate);
+    if (!stat.isFile()) return { kind: 'missing' };
+    if (stat.size > maxBytes) return { kind: 'too-large', size: stat.size };
+    return { kind: 'read', data: new Uint8Array(await fs.promises.readFile(realCandidate)) };
   } catch {
-    return null;
+    return { kind: 'missing' };
   }
+}
+
+/** The bytes of `relativePath` beside `documentPath`, or null when it is missing, a folder, or outside. */
+export async function readLocalAsset(relativePath: string, documentPath: string | null): Promise<Uint8Array | null> {
+  if (documentPath === null) return null;
+  const asset = await readLocalAssetWithin(relativePath, documentPath, Infinity);
+  return asset.kind === 'read' ? asset.data : null;
 }

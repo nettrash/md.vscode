@@ -45,7 +45,8 @@ import {
   packEntries,
 } from './textbundle';
 import { archive } from './zip';
-import { isInside, readLocalAsset } from './asset-reader';
+import { isInside, readLocalAssetWithin, type AssetRead } from './asset-reader';
+import { embedLocalImages, skippedMessage } from './embed-images';
 import { coverReference, epubMetadata, fieldValue, MAX_COVER_BYTES, recogniseCover, type EpubCover } from './epub-metadata';
 import { readConfig } from '../preview/config';
 import { openDiagramPreview } from '../preview/diagramPreview';
@@ -154,7 +155,7 @@ export async function exportSvg(document: vscode.TextDocument): Promise<void> {
 
 /**
  * Read an image the document references by a relative path, from beside the
- * document. On the local disk that is `readLocalAsset`, which resolves symlinks
+ * document. On the local disk that is `readLocalAssetWithin`, which resolves symlinks
  * before its containment test. Anywhere else — a remote or virtual workspace —
  * there is no real path to resolve, so the path must lie lexically inside the
  * document's folder and **no component of it may be a symbolic link**: each
@@ -162,25 +163,33 @@ export async function exportSvg(document: vscode.TextDocument): Promise<void> {
  * link anywhere leaves the image unresolved rather than followed. An untitled
  * document has no folder and finds nothing.
  */
-async function readAsset(document: vscode.TextDocument, relativePath: string): Promise<Uint8Array | null> {
-  if (document.isUntitled) return null;
-  if (document.uri.scheme === 'file') return readLocalAsset(relativePath, document.uri.fsPath);
+async function readAssetWithin(document: vscode.TextDocument, relativePath: string, maxBytes: number): Promise<AssetRead> {
+  if (document.isUntitled) return { kind: 'unsaved' };
+  if (document.uri.scheme === 'file') return readLocalAssetWithin(relativePath, document.uri.fsPath, maxBytes);
   const folder = vscode.Uri.joinPath(document.uri, '..');
   const candidate = vscode.Uri.joinPath(folder, relativePath);
-  if (!isInside(folder.path, candidate.path, path.posix)) return null;
+  if (!isInside(folder.path, candidate.path, path.posix)) return { kind: 'outside' };
   try {
     const steps = path.posix.relative(folder.path, candidate.path).split('/');
     let step = folder;
     for (let index = 0; index < steps.length; index++) {
       step = vscode.Uri.joinPath(step, steps[index]);
-      const type = (await vscode.workspace.fs.stat(step)).type;
-      if (type & vscode.FileType.SymbolicLink) return null;
-      if (index === steps.length - 1 && !(type & vscode.FileType.File)) return null;
+      const { type, size } = await vscode.workspace.fs.stat(step);
+      if (type & vscode.FileType.SymbolicLink) return { kind: 'outside' };
+      if (index < steps.length - 1) continue;
+      if (!(type & vscode.FileType.File)) return { kind: 'missing' };
+      if (size > maxBytes) return { kind: 'too-large', size };
     }
-    return await vscode.workspace.fs.readFile(candidate);
+    return { kind: 'read', data: await vscode.workspace.fs.readFile(candidate) };
   } catch {
-    return null;
+    return { kind: 'missing' };
   }
+}
+
+/** The same, for a caller to whom every failure is one: the image is not there. */
+async function readAsset(document: vscode.TextDocument, relativePath: string): Promise<Uint8Array | null> {
+  const asset = await readAssetWithin(document, relativePath, Infinity);
+  return asset.kind === 'read' ? asset.data : null;
 }
 
 /** The document rewritten for a bundle, its local images read from beside it. */
@@ -299,13 +308,19 @@ export async function exportHtml(document: vscode.TextDocument): Promise<void> {
   const title = baseName(document);
   const destination = await askWhereToSave(document, title, 'html', { HTML: ['html'] });
   if (destination === null) return;
-  await write(destination, await htmlBytes(document));
+  const notes: string[] = [];
+  const bytes = await htmlBytes(document, false, (note) => notes.push(note));
+  await write(destination, bytes, notes.join('; '));
 }
 
-/** The self-contained `.html`, as bytes and without a dialogue. See `latexBytes`. */
+/**
+ * The self-contained `.html`, as bytes and without a dialogue. See `latexBytes`.
+ * `note` is told which images were left out, when the author asked for them in.
+ */
 export async function htmlBytes(
   document: vscode.TextDocument,
   quiet = false,
+  note: (text: string) => void = () => undefined,
 ): Promise<Uint8Array> {
   const title = baseName(document);
   const input = exportDocumentHTML(document.getText(), title, knownDiagram(document));
@@ -315,7 +330,14 @@ export async function htmlBytes(
     quiet ? null : 'Rendering for export…',
     (host) => host.selfContainedHTML(),
   );
-  return Buffer.from(finishSelfContainedHTML(captured, input), 'utf8');
+  const page = finishSelfContainedHTML(captured, input);
+  if (vscode.workspace.getConfiguration('md', document.uri).get<unknown>('export.embedLocalImages') !== true) {
+    return Buffer.from(page, 'utf8');
+  }
+  const embedded = await embedLocalImages(page, (relative, maxBytes) => readAssetWithin(document, relative, maxBytes));
+  const message = skippedMessage(embedded.skipped);
+  if (message !== null) note(message);
+  return Buffer.from(embedded.html, 'utf8');
 }
 
 // MARK: - EPUB  (ship order 4 — exact container, rasterised rich blocks)
@@ -592,12 +614,12 @@ function defaultDestination(
   return folder === undefined ? undefined : vscode.Uri.joinPath(folder.uri, name);
 }
 
-/** Write the bytes and say so, with one click to go and look at the file. */
-async function write(destination: vscode.Uri, bytes: Uint8Array): Promise<void> {
+/** Write the bytes and say so, with anything to add, and one click to go and look at the file. */
+async function write(destination: vscode.Uri, bytes: Uint8Array, note = ''): Promise<void> {
   await vscode.workspace.fs.writeFile(destination, bytes);
   const reveal = 'Reveal';
   const choice = await vscode.window.showInformationMessage(
-    `md: exported ${path.basename(destination.fsPath)}`,
+    `md: exported ${path.basename(destination.fsPath)}${note === '' ? '' : ` — ${note}`}`,
     reveal,
   );
   if (choice === reveal) {
