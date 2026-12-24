@@ -13,7 +13,7 @@ import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import * as vscode from 'vscode';
 
-import { continueList, onEnter, toggleFormatting, toggleTasks } from '../src/editing/commands';
+import { continueList, looksLikeListItem, onEnter, toggleFormatting, toggleTasks } from '../src/editing/commands';
 import { codeLines, parseWithLines } from '../src/render/parser';
 import { open } from './fake-editor';
 import { stubDocument, stubEditors } from './vscode-stub';
@@ -229,5 +229,17 @@ describe('onEnter', () => {
     await onEnter();
     expect(executed).toHaveLength(2);
     expect(list.show()).toBe('- a\n- ‸');
+  });
+});
+
+describe('taking the Enter key', () => {
+  it('is only on a line that may be a list item, and misses none that continues', async () => {
+    for (const line of ['- a', '* a', '+ a', '1. a', '12) a', '  - [ ] a', '> - a', '> > 3. a', '- ']) {
+      expect(looksLikeListItem(line), line).toBe(true);
+    }
+    for (const line of ['', 'text', '# a', '-a', '1.a', '**a** b', '| a |', '> quote', '[^1]: a']) {
+      expect(looksLikeListItem(line), line).toBe(false);
+      expect(await continueList(open(`${line}‸`).editor), line).toBe(false);
+    }
   });
 });

@@ -2,7 +2,7 @@
   "name": "md-vscode",
   "displayName": "md",
   "description": "Markdown preview with math, chemistry, charts and diagrams: KaTeX, Mermaid, Graphviz, PlantUML and a built-in plotter, all on-device with nothing sent anywhere. Exports to HTML, PDF, EPUB, LaTeX and SVG.",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "publisher": "nettrash",
   "license": "MIT",
   "author": {
@@ -514,7 +514,7 @@
       {
         "command": "md.continueListOnEnter",
         "key": "enter",
-        "when": "config.md.editing.continueLists && editorTextFocus && editorLangId == markdown && !editorReadonly && !editorHasMultipleSelections && !suggestWidgetVisible && vim.mode != 'Normal' && vim.mode != 'Visual' && vim.mode != 'VisualLine' && vim.mode != 'VisualBlock'"
+        "when": "config.md.editing.continueLists && md.caretInList && !commentEditorFocused && editorTextFocus && editorLangId == markdown && !editorReadonly && !editorHasMultipleSelections && !suggestWidgetVisible && vim.mode != 'Normal' && vim.mode != 'Visual' && vim.mode != 'VisualLine' && vim.mode != 'VisualBlock'"
       },
       {
         "command": "md.zoomIn",
@@ -620,8 +620,8 @@
         },
         "md.export.embedLocalImages": {
           "type": "boolean",
-          "default": false,
-          "description": "Export as HTML puts the document's local images inside the file, so it can be sent on its own. Only images in the document's own folder and below are read, up to 20 MB each and 50 MB in all; images on the web stay links.",
+          "default": true,
+          "description": "Export as HTML puts the document's local images inside the file, so it can be sent on its own. Only images in the document's own folder and below are read, up to 20 MB each and 50 MB in all; images on the web stay links. While this is off, every image stays the link you wrote.",
           "scope": "resource"
         },
         "md.export.pageSize": {
@@ -647,8 +647,8 @@
         },
         "md.editing.continueLists": {
           "type": "boolean",
-          "default": false,
-          "markdownDescription": "Continue a bullet, numbered or task list when Enter is pressed in one, as the md apps do. Enter on an empty item ends the list, and on an empty nested one steps out a level. Fenced code and front matter are left alone. While this is off, md does not touch the Enter key.",
+          "default": true,
+          "markdownDescription": "Continue a bullet, numbered or task list when Enter is pressed in one, as the md apps do. Enter on an empty item ends the list, and on an empty nested one steps out a level. Fenced code and front matter are left alone. Outside a list, and while this is off, md does not touch the Enter key. If Markdown All in One is installed, lists are left to it unless you switch this on in your own settings.",
           "scope": "window"
         },
         "md.toc.maxLevel": {

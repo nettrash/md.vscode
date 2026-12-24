@@ -12,6 +12,13 @@
 //  the family rule has nothing to say about a list, `type` runs, which is what
 //  the key does anyway.
 //
+//  The setting is on unless switched off, so the key is taken no oftener than it
+//  has to be: only while `md.caretInList` says the caret is on a list item, so
+//  that every other Enter is VS Code's own and never waits for this process;
+//  never in a comment box, which is Markdown too but not the active editor; and
+//  not beside Markdown All in One, which continues lists itself, unless the
+//  author switched md's on by name.
+//
 
 import * as vscode from 'vscode';
 
@@ -202,6 +209,38 @@ export async function onEnter(): Promise<void> {
   await vscode.commands.executeCommand('type', { text: '\n' });
 }
 
+const IN_LIST = 'md.caretInList';
+const OTHER_LIST_EXTENSION = 'yzhang.markdown-all-in-one';
+
+/** Whether a line opens as a list item. `smartEnter` has the last word; this only has to miss none. */
+export const looksLikeListItem = (line: string): boolean => /^[\s>]*(?:[-*+]|\d{1,9}[.)]) /.test(line);
+
+function wantsEnter(editor: vscode.TextEditor | undefined): boolean {
+  if (editor?.document.languageId !== 'markdown') return false;
+  if (!looksLikeListItem(editor.document.lineAt(editor.selection.active.line).text)) return false;
+  if (vscode.extensions.getExtension(OTHER_LIST_EXTENSION) === undefined) return true;
+  const chosen = vscode.workspace.getConfiguration('md').inspect<boolean>('editing.continueLists');
+  return (chosen?.workspaceFolderValue ?? chosen?.workspaceValue ?? chosen?.globalValue) === true;
+}
+
+/** Keep `md.caretInList`, which the Enter keybinding asks for, true to the caret. */
+function trackList(): vscode.Disposable {
+  let last: boolean | undefined;
+  const update = (): void => {
+    const now = wantsEnter(vscode.window.activeTextEditor);
+    if (now === last) return;
+    last = now;
+    void vscode.commands.executeCommand('setContext', IN_LIST, now);
+  };
+  update();
+  return vscode.Disposable.from(
+    vscode.window.onDidChangeTextEditorSelection(update),
+    vscode.window.onDidChangeActiveTextEditor(update),
+    vscode.workspace.onDidChangeConfiguration(update),
+    vscode.extensions.onDidChange(update),
+  );
+}
+
 export function registerEditing(context: vscode.ExtensionContext): void {
   const register = (id: string, run: (editor: vscode.TextEditor) => Promise<void>): vscode.Disposable =>
     vscode.commands.registerCommand(id, () => {
@@ -209,6 +248,7 @@ export function registerEditing(context: vscode.ExtensionContext): void {
       return editor === null ? inform('open a Markdown document first.') : run(editor);
     });
   context.subscriptions.push(
+    trackList(),
     ...Object.entries(FORMATS).map(([id, format]) => register(id, (editor) => toggleFormatting(editor, format))),
     register('md.toggleTask', toggleTasks),
     register('md.insertTable', insertTable),

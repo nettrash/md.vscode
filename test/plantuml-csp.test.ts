@@ -31,7 +31,7 @@
 //
 //    * Drawn, in ~200 ms each, never touching `Viz`: sequence (221 × 140, six
 //      `<text>` elements), the modern activity syntax (`start` / `if` / `stop`,
-//      219 × 248), mindmap, gantt, json, yaml, wbs, salt and timing.
+//      219 × 248), mindmap, gantt, json, yaml, wbs and timing.
 //    * Not drawn: class, state, component, object, use-case, deployment, ER —
 //      and the *legacy* activity syntax (`(*) -->`), which is a different
 //      implementation from the modern one and takes the Graphviz path. Each

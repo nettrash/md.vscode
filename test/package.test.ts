@@ -392,15 +392,19 @@ const allKeybindings = (manifest.contributes as unknown as {
 describe('contributes.keybindings — Enter, only while the setting is on', () => {
   const enter = allKeybindings.filter((k) => k.key === 'enter');
 
-  it('binds it once, behind md.editing.continueLists, which is off by default', () => {
+  it('binds it once, behind md.editing.continueLists, and only where a list is', () => {
     expect(enter.map((k) => k.command)).toEqual(['md.continueListOnEnter']);
     const clauses = enter[0].when?.split(' && ') ?? [];
     expect(clauses).toContain('config.md.editing.continueLists');
     expect(clauses).toContain('editorLangId == markdown');
+    // Every other Enter stays VS Code's, and so does one in a comment box.
+    expect(clauses).toContain('md.caretInList');
+    expect(clauses).toContain('!commentEditorFocused');
     // The suggestion list keeps Enter to accept with.
     expect(clauses).toContain('!suggestWidgetVisible');
     const { properties } = configuration as unknown as { properties: Record<string, { default: unknown }> };
-    expect(properties['md.editing.continueLists'].default).toBe(false);
+    expect(properties['md.editing.continueLists'].default).toBe(true);
+    expect(properties['md.export.embedLocalImages'].default).toBe(true);
   });
 });
 

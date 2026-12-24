@@ -2,7 +2,7 @@
 //  embed-images.ts
 //  md.vscode — the HTML export with its local images inside it.
 //
-//  `md.export.embedLocalImages`, off by default and VS Code only; the apps have
+//  `md.export.embedLocalImages`, on by default and VS Code only; the apps have
 //  no equivalent. It is a last pass over the finished page, so with the setting
 //  off nothing here runs and the export is the family's, byte for byte. With it
 //  on, only the value of an `<img src>` changes.
