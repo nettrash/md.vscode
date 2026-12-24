@@ -362,6 +362,8 @@ describe('contributes.menus — where the commands are offered', () => {
       },
       { command: 'md.goToHeading', when: 'editorLangId == markdown' },
       { command: 'md.goToNote', when: 'editorLangId == markdown' },
+      { command: 'md.documentStatistics', when: 'editorLangId == markdown' },
+      { command: 'md.workspaceStatistics', when: 'workspaceFolderCount != 0' },
       { command: 'md.toggleBold', when: 'editorLangId == markdown' },
       { command: 'md.toggleItalic', when: 'editorLangId == markdown' },
       { command: 'md.toggleStrikethrough', when: 'editorLangId == markdown' },

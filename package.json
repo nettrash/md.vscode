@@ -192,6 +192,16 @@
         "category": "md"
       },
       {
+        "command": "md.documentStatistics",
+        "title": "Document Statistics",
+        "category": "md"
+      },
+      {
+        "command": "md.workspaceStatistics",
+        "title": "Workspace Statistics",
+        "category": "md"
+      },
+      {
         "command": "md.toggleBold",
         "title": "Toggle Bold",
         "category": "md"
@@ -403,6 +413,14 @@
         {
           "command": "md.goToNote",
           "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.documentStatistics",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "md.workspaceStatistics",
+          "when": "workspaceFolderCount != 0"
         },
         {
           "command": "md.toggleBold",

@@ -64,6 +64,10 @@ nothing is sent anywhere — there is no service behind it, and no network
 call is made for it at all. Switching the setting off stops the reading;
 leaving it on sends nothing either way.
 
+**Workspace Statistics** reads every Markdown file in the folder you have
+open, when you run it and at no other time. It adds up the numbers in
+memory, shows them, and keeps nothing.
+
 The clipboard is read in one place: **Paste URL as Link**, when you run it,
 reads the copied text to see whether it is a web address. If it is, it
 becomes the link's address in your document; if not, it is dropped. The
