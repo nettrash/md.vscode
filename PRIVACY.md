@@ -73,7 +73,7 @@ reads the copied text to see whether it is a web address. If it is, it
 becomes the link's address in your document; if not, it is dropped. The
 address is not opened or checked, and nothing is kept.
 
-It is read a second time to find formulas, Graphviz diagrams and plots that
+It is read a second time to find formulas, diagrams and plots that
 cannot be drawn (`md.lint.rendering`), with the engines carried inside the
 extension and under the same terms: in memory, on your machine, and nothing
 is sent.

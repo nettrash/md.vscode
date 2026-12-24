@@ -672,7 +672,7 @@
         "md.lint.rendering": {
           "type": "boolean",
           "default": true,
-          "description": "Warn, in the Problems pane and with an underline, about formulas, Graphviz diagrams and plots that cannot be drawn, and say why. An engine that is switched off is not checked.",
+          "description": "Warn, in the Problems pane and with an underline, about formulas, diagrams and plots that cannot be drawn, and say why. PlantUML diagrams that only the built-in preview cannot draw are pointed out as information. An engine that is switched off is not checked.",
           "scope": "resource"
         },
         "md.lint.dialect": {

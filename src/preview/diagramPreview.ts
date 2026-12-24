@@ -112,6 +112,7 @@ import { NATURAL_WIDTH_JS, NEXT_ZOOM_JS, ZOOM_LEVELS } from '../render/zoom';
 import { MERMAID_LANGUAGE, renderableSource } from '../render/mermaid-file';
 import { escapeHTML } from '../render/inline';
 import { isDarkTheme } from './config';
+import { pageDiagrams, type PageDiagram } from '../lint/rendering';
 
 /**
  * How long the typing has to stop before the page is rebuilt.
@@ -136,7 +137,7 @@ const DEBOUNCE_MS = 300;
  */
 const SETTLE_TIMEOUT_MS = 45_000;
 
-/** Panels by `document.uri.toString()`. One per document, reused. */
+/** Panels by `document.uri.toString()`, and a fence's by that and its place. One each, reused. */
 const panels = new Map<string, DiagramPreview>();
 
 /**
@@ -154,7 +155,8 @@ export function registerDiagramPreviews(context: vscode.ExtensionContext): void 
       // dirty-flag flip, a language change — and rebuilding a 7 MB page for one
       // of those would be pure waste.
       if (event.contentChanges.length === 0) return;
-      panels.get(event.document.uri.toString())?.documentChanged(event.document);
+      const uri = event.document.uri.toString();
+      for (const preview of panels.values()) if (preview.uri === uri) preview.documentChanged(event.document);
     }),
     vscode.window.onDidChangeActiveColorTheme(() => {
       // The page's own colours no longer need this: they are `--vscode-*`
@@ -207,6 +209,30 @@ export function openDiagramPreview(document: vscode.TextDocument): void {
   preview.refresh();
 }
 
+/**
+ * Show the PlantUML fence on `line` of a Markdown document in a panel of its
+ * own, live like a file's: for the kinds the built-in preview cannot draw. The
+ * panel follows the fence by its place among the document's PlantUML fences.
+ */
+export function openFencePreview(document: vscode.TextDocument, line: number): void {
+  const ordinal = plantumlFences(document.getText()).findIndex((fence) => {
+    const first = fence.lines[0].line;
+    return line >= first && line <= first + fence.code.split('\n').length + 1;
+  });
+  if (ordinal < 0) {
+    void vscode.window.showInformationMessage('md: there is no PlantUML diagram here any more.');
+    return;
+  }
+  const key = `${document.uri.toString()}#plantuml-${ordinal}`;
+  const existing = panels.get(key);
+  if (existing !== undefined) return existing.reveal(document);
+  const preview = new DiagramPreview(document, key, ordinal);
+  panels.set(key, preview);
+  preview.refresh();
+}
+
+const plantumlFences = (source: string): PageDiagram[] => pageDiagrams(source).filter(({ kind }) => kind === 'plantuml');
+
 /** The diagram panel that is the active editor, if one is. */
 function activePanel(): DiagramPreview | undefined {
   for (const preview of panels.values()) if (preview.active) return preview;
@@ -258,13 +284,19 @@ class DiagramPreview {
    */
   private zoom: number | null = null;
 
-  constructor(document: vscode.TextDocument, key: string) {
+  /** The document's address, which for a fence's panel is not the whole key. */
+  readonly uri: string;
+  /** The fence's last text, for while it is being retyped and is not one. */
+  private lastFence = '';
+
+  constructor(document: vscode.TextDocument, key: string, private readonly fence: number | null = null) {
     this.document = document;
     this.key = key;
+    this.uri = document.uri.toString();
 
     this.panel = vscode.window.createWebviewPanel(
       'md.diagramPreview',
-      panelTitle(document),
+      fence === null ? panelTitle(document) : `${panelTitle(document)}, PlantUML diagram ${fence + 1}`,
       // Beside and unfocused: the author asked to see the diagram, not to be
       // moved out of the file they are typing. The caret stays where it was.
       { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
@@ -401,8 +433,8 @@ class DiagramPreview {
 
   /** The file's language now — the same live-document rule as {@link source}. */
   private languageId(): string {
-    const live = vscode.workspace.textDocuments.find((d) => d.uri.toString() === this.key);
-    return (live ?? this.document).languageId;
+    const live = vscode.workspace.textDocuments.find((d) => d.uri.toString() === this.uri);
+    return this.fence === null ? (live ?? this.document).languageId : 'plantuml';
   }
 
   /**
@@ -414,8 +446,11 @@ class DiagramPreview {
    * content it knew, it will never see another edit.
    */
   private source(): string {
-    const live = vscode.workspace.textDocuments.find((d) => d.uri.toString() === this.key);
-    return (live ?? this.document).getText();
+    const live = vscode.workspace.textDocuments.find((d) => d.uri.toString() === this.uri);
+    const text = (live ?? this.document).getText();
+    if (this.fence === null) return text;
+    this.lastFence = plantumlFences(text)[this.fence]?.code ?? this.lastFence;
+    return this.lastFence;
   }
 
   /**
